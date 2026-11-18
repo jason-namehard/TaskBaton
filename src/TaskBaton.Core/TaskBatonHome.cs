@@ -69,9 +69,10 @@ public static class TaskBatonHome
     {
         if (!string.IsNullOrWhiteSpace(explicitHome)) return FullPath(explicitHome);
         if (EnvironmentHome is { } environmentHome) return FullPath(environmentHome);
-        var home = Path.Combine(root, "data");
-        var location = locationFile ?? Path.Combine(home, LocationFileName);
-        return ReadLocation(location) ?? FullPath(home);
+        // The portable ledger always stays beside the executable. A location record may point at
+        // the old absolute path after the folder is moved, so it must not override this root.
+        _ = locationFile;
+        return FullPath(Path.Combine(root, "data"));
     }
 
     internal static string ResolveForRoot(string localApplicationData, string? explicitHome = null,

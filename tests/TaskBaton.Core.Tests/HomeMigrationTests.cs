@@ -264,15 +264,15 @@ public sealed class HomeMigrationTests
     }
 
     [TestMethod]
-    public void PortableLocationRecordOverridesTheLocalDataFolder()
+    public void PortableRootIgnoresAStaleLocationRecordAfterTheFolderMoves()
     {
         var portableRoot = Path.Combine(root, "portable");
         var data = Path.Combine(portableRoot, "data");
-        var saved = Path.Combine(root, "saved-station");
+        var oldLocation = Path.Combine(root, "old-machine", "data");
         Directory.CreateDirectory(data);
-        TaskBatonHome.SaveLocation(saved, Path.Combine(data, TaskBatonHome.LocationFileName));
+        TaskBatonHome.SaveLocation(oldLocation, Path.Combine(data, TaskBatonHome.LocationFileName));
 
-        Assert.AreEqual(Path.GetFullPath(saved), TaskBatonHome.ResolvePortableForRoot(portableRoot));
+        Assert.AreEqual(Path.GetFullPath(data), TaskBatonHome.ResolvePortableForRoot(portableRoot));
     }
 
     [TestMethod]
