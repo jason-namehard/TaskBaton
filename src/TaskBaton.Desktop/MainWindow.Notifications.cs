@@ -14,13 +14,15 @@ public partial class MainWindow
 {
     private string? notificationSetupHint;
     private Window? activeNotificationWindow;
-    private string CurrentNotifierPath()=>Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","desktop","TaskBaton.Notify.exe"));
+    private string? CurrentNotifierPath()=>InstallLayout.FindFile(
+        Path.Combine("desktop","TaskBaton.Notify.exe"),
+        Path.Combine("..","desktop","TaskBaton.Notify.exe"));
 
     private void InitializeNotificationDelivery()
     {
         try
         {
-            service.RebindDesktopExecutable(CurrentNotifierPath());
+            if(CurrentNotifierPath() is { } notifier)service.RebindDesktopExecutable(notifier);
             if(preferences.LastNotificationId is null)
                 SaveNotificationCursor(service.Inbox().Select(n=>n.NotificationId).DefaultIfEmpty().Max());
         }
@@ -103,14 +105,20 @@ public partial class MainWindow
             {
                 if(enabled)
                 {
+                    var notifier=CurrentNotifierPath();
+                    if(notifier is null)
+                    {
+                        notificationSetupHint=T("Desktop notification unavailable")+": TaskBaton.Notify.exe";
+                        return;
+                    }
                     try
                     {
-                        await service.ConfigureDesktopAsync(CurrentNotifierPath());
+                        await service.ConfigureDesktopAsync(notifier);
                         notificationSetupHint=null;
                     }
                     catch(Exception error) when(error is RelayException or System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
                     {
-                        service.EnableDesktopFallback(CurrentNotifierPath());
+                        service.EnableDesktopFallback(notifier);
                         notificationSetupHint=T("Native notifications are unavailable. In-app notifications remain enabled.")+" "+error.Message;
                     }
                     SaveNotificationCursor(service.Inbox().Select(n=>n.NotificationId).DefaultIfEmpty().Max());

@@ -254,6 +254,38 @@ public sealed class HomeMigrationTests
         }
     }
 
+    [TestMethod]
+    public void PortableRootUsesItsOwnDataFolder()
+    {
+        var portableRoot = Path.Combine(root, "portable");
+        Directory.CreateDirectory(portableRoot);
+        Assert.AreEqual(Path.GetFullPath(Path.Combine(portableRoot, "data")),
+            TaskBatonHome.ResolvePortableForRoot(portableRoot));
+    }
+
+    [TestMethod]
+    public void PortableLocationRecordOverridesTheLocalDataFolder()
+    {
+        var portableRoot = Path.Combine(root, "portable");
+        var data = Path.Combine(portableRoot, "data");
+        var saved = Path.Combine(root, "saved-station");
+        Directory.CreateDirectory(data);
+        TaskBatonHome.SaveLocation(saved, Path.Combine(data, TaskBatonHome.LocationFileName));
+
+        Assert.AreEqual(Path.GetFullPath(saved), TaskBatonHome.ResolvePortableForRoot(portableRoot));
+    }
+
+    [TestMethod]
+    public void PortableExplicitHomeWinsOverTheLocalDataFolder()
+    {
+        var portableRoot = Path.Combine(root, "portable");
+        var explicitHome = Path.Combine(root, "explicit");
+        Directory.CreateDirectory(portableRoot);
+
+        Assert.AreEqual(Path.GetFullPath(explicitHome),
+            TaskBatonHome.ResolvePortableForRoot(portableRoot, explicitHome));
+    }
+
     private static void CopySeedHome(string seed, string destination)
     {
         Directory.CreateDirectory(destination);

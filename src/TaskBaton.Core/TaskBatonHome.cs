@@ -19,12 +19,30 @@ public static class TaskBatonHome
     public const string LegacyLocationFileName = "relay.location.json";
     public const string NewDatabaseFileName = "taskbaton.db";
     public const string LegacyDatabaseFileName = "relay.db";
+    public const string PortableMarkerFileName = "taskbaton.portable";
 
     private sealed record Location(string Home);
 
-    public static string DefaultHome => DefaultHomeFor(LocalApplicationData);
+    /// <summary>A portable build keeps its ledger next to the executable and never touches the installed home.</summary>
+    public static string? PortableRoot
+    {
+        get
+        {
+            for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+                if (File.Exists(Path.Combine(directory.FullName, PortableMarkerFileName))) return directory.FullName;
+            return null;
+        }
+    }
+
+    public static bool IsPortable => PortableRoot is not null;
+
+    public static string PortableHome => Path.Combine(PortableRoot ?? AppContext.BaseDirectory, "data");
+
+    public static string DefaultHome => IsPortable ? PortableHome : DefaultHomeFor(LocalApplicationData);
     public static string LegacyHome => LegacyHomeFor(LocalApplicationData);
-    public static string DefaultLocationFile => DefaultLocationFileFor(LocalApplicationData);
+    public static string DefaultLocationFile => IsPortable
+        ? Path.Combine(PortableHome, LocationFileName)
+        : DefaultLocationFileFor(LocalApplicationData);
     public static string LegacyLocationFile => LegacyLocationFileFor(LocalApplicationData);
 
     internal static string DefaultHomeFor(string localApplicationData) => Path.Combine(localApplicationData, NewFolder);
@@ -43,7 +61,18 @@ public static class TaskBatonHome
     /// location record, a migrated old default home, then the new default home.
     /// </summary>
     public static string Resolve(string? explicitHome = null, string? locationFile = null) =>
-        ResolveForRoot(LocalApplicationData, explicitHome, locationFile, checkRunningProcesses: true);
+        PortableRoot is { } portableRoot
+            ? ResolvePortableForRoot(portableRoot, explicitHome, locationFile)
+            : ResolveForRoot(LocalApplicationData, explicitHome, locationFile, checkRunningProcesses: true);
+
+    internal static string ResolvePortableForRoot(string root, string? explicitHome = null, string? locationFile = null)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitHome)) return FullPath(explicitHome);
+        if (EnvironmentHome is { } environmentHome) return FullPath(environmentHome);
+        var home = Path.Combine(root, "data");
+        var location = locationFile ?? Path.Combine(home, LocationFileName);
+        return ReadLocation(location) ?? FullPath(home);
+    }
 
     internal static string ResolveForRoot(string localApplicationData, string? explicitHome = null,
         string? locationFile = null, bool checkRunningProcesses = false)

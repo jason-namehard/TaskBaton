@@ -283,9 +283,9 @@ public partial class MainWindow : Window
             "\n"+T("Recipient")+": "+AgentName(task.RecipientId)+" ("+task.RecipientId+")";
         text+="\n\nRelay home: "+service.Home+"\nRequest: "+task.RequestPath+"\nResult: "+task.ResultPath;
         if(task.State!=TaskState.AwaitingManual)return text;
-        var executable=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","taskbaton.exe"));
-        if(!File.Exists(executable))executable=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","relay.exe"));
-        var command=File.Exists(executable)?"& '"+executable.Replace("'","''")+"'":"taskbaton";
+        var executable=InstallLayout.FindFile("taskbaton.exe",Path.Combine("cli","taskbaton.exe"),
+            Path.Combine("..","taskbaton.exe"),"relay.exe",Path.Combine("cli","relay.exe"),Path.Combine("..","relay.exe"));
+        var command=executable is not null?"& '"+executable.Replace("'","''")+"'":"taskbaton";
         var common=" --home '"+service.Home.Replace("'","''")+"' task ";
         var identity=$" --task {task.TaskId} --attempt {task.AttemptId} --sender {task.RecipientId}";
         return text+"\n\nPowerShell callback commands (use the installed Relay CLI or equivalent MCP tools):\n"+

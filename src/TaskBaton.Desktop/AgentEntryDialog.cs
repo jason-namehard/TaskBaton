@@ -141,12 +141,12 @@ public sealed class AgentEntryDialog : Window
     internal static string? ResolveRelayCommand()
     {
         static string Quote(string value) => "'" + value.Replace("'", "''", StringComparison.Ordinal) + "'";
-        var published = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "taskbaton.exe"));
-        if (!File.Exists(published)) published = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "relay.exe"));
-        if (File.Exists(published)) return "& " + Quote(published);
-        var publishedDll = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "taskbaton.dll"));
-        if (!File.Exists(publishedDll)) publishedDll = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "relay.dll"));
-        if (File.Exists(publishedDll)) return RuntimeCommand() + " " + Quote(publishedDll);
+        var published = InstallLayout.FindFile("taskbaton.exe", Path.Combine("cli", "taskbaton.exe"),
+            Path.Combine("..", "taskbaton.exe"), "relay.exe", Path.Combine("cli", "relay.exe"), Path.Combine("..", "relay.exe"));
+        if (published is not null) return "& " + Quote(published);
+        var publishedDll = InstallLayout.FindFile("taskbaton.dll", Path.Combine("cli", "taskbaton.dll"),
+            Path.Combine("..", "taskbaton.dll"), "relay.dll", Path.Combine("cli", "relay.dll"), Path.Combine("..", "relay.dll"));
+        if (publishedDll is not null) return RuntimeCommand() + " " + Quote(publishedDll);
         // Source runs use an actual built CLI; never fabricate an executable path.
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
