@@ -18,6 +18,7 @@ public sealed class CliHandoffDialog : Window
     {
         var ui=new EntryDialogLayout(this,owner,UiText.Translate("New task",language),language);
         ui.Body.Children.Add(ui.Note("Both sides can start a new conversation or use an existing one. With a verified bridge, Relay sends turns automatically; otherwise copy the prompt. A real call may incur model charges."));
+        ui.Body.Children.Add(ui.Note("Fill this form in three steps: 1) choose the two Agents, 2) choose how the task runs, 3) write the first prompt."));
         ui.Body.Children.Add(ui.Note("Sender owns the request and replies; recipient handles the first turn unless a planned step starts elsewhere."));
         var agents=service.Agents().Select(a=>new HandoffAgentOption(a.AgentId,a.DisplayName??a.AgentId)).ToArray();
         ComboBox AgentChoice(string label,string name,int index)
