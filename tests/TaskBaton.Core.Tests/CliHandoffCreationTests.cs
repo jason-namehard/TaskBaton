@@ -187,7 +187,7 @@ public sealed class CliHandoffCreationTests
     }
 
     [TestMethod]
-    public void SenderCanStartANewConversationAndReceiveTheFirstTurnAutomatically()
+    public async Task SenderCanStartANewConversationAndReceiveTheFirstTurnAutomatically()
     {
         var request=new CliHandoffRequest("agent-a","agent-b","检查这份要求，并执行必要修改。",null,null,true,root,root,
             null,false,null,null,
@@ -200,6 +200,11 @@ public sealed class CliHandoffCreationTests
         Assert.AreEqual("new",binding.Binding);
         Assert.IsNull(binding.SessionId);
         Assert.IsTrue(service.CanSendFileHandoff(task));
+
+        await service.SendFileHandoffAsync(task.TaskId,service.FileHandoffPrompt(task));
+        using var call=JsonDocument.Parse(File.ReadAllLines(Log("agent-a")).Single());
+        Assert.AreEqual("create",call.RootElement.GetProperty("session").GetString());
+        Assert.AreEqual("created-agent-a",service.TaskSession(task.TaskId,"agent-a")!.SessionId);
     }
 
     [TestMethod]
