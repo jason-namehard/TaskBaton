@@ -187,6 +187,22 @@ public sealed class CliHandoffCreationTests
     }
 
     [TestMethod]
+    public void SenderCanStartANewConversationAndReceiveTheFirstTurnAutomatically()
+    {
+        var request=new CliHandoffRequest("agent-a","agent-b","检查这份要求，并执行必要修改。",null,null,true,root,root,
+            null,false,null,null,
+            new RelayPlanOptions([new("agent-a",RelayStepRole.Work,"先完成第一轮工作"),new("agent-b",RelayStepRole.Work,"检查并继续")]),true);
+        var task=service.CreateCliHandoff(request).Task;
+
+        Assert.AreEqual("agent-a",task.AwaitingAgentId);
+        var binding=service.TaskSession(task.TaskId,"agent-a");
+        Assert.IsNotNull(binding);
+        Assert.AreEqual("new",binding.Binding);
+        Assert.IsNull(binding.SessionId);
+        Assert.IsTrue(service.CanSendFileHandoff(task));
+    }
+
+    [TestMethod]
     public void CollaborationWithoutASourceConversationReturnsToTheSenderManually()
     {
         var task=service.CreateCliHandoff(Request(true) with{OriginSessionId=null}).Task;

@@ -539,12 +539,12 @@ public sealed class RelayHandoffRegressionTests
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, $$"""
             {"task_id":"{{task.TaskId}}","attempt_id":"{{task.AttemptId}}","sender":"agent-b","turn":0,
-             "status":"done","needs_reply":false,"deliverable":["D:\\out\\a.md"]}
+             "status":"done","needs_reply":false,"deliverable":{"path":"D:\\out\\a.md"} }
             """);
         var result = Import();
         Assert.HasCount(1, result.Errors);
         StringAssert.Contains(result.Errors[0].Message, "deliverable");
-        StringAssert.Contains(result.Errors[0].Message, "数组");
+        StringAssert.Contains(result.Errors[0].Message, "对象");
         Assert.IsTrue(File.Exists(path), "the rejected receipt stays as evidence");
         Assert.AreEqual(TaskState.AwaitingManual, Reload(task).State);
     }

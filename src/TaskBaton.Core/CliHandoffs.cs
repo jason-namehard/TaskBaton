@@ -5,7 +5,7 @@ namespace TaskBaton.Core;
 public sealed record CliHandoffRequest(string From,string To,string Prompt,string? OriginSessionId=null,
     string? TargetSessionId=null,bool EnableDirection=false,string? OriginCwd=null,string? TargetCwd=null,
     CollaborationOptions? Collaboration=null,bool AutoDeliver=false,int? TurnTimeoutMinutes=null,ImageInput[]? Images=null,
-    RelayPlanOptions? RelayPlan=null);
+    RelayPlanOptions? RelayPlan=null,bool OriginNewSession=false);
 
 public sealed partial class RelayService
 {
@@ -35,8 +35,11 @@ public sealed partial class RelayService
         var collaborationUsesSender=request.Collaboration is {} loop&&(loop.AuthorId==request.From||loop.ReviewerId==request.From);
         var planUsesSender=collaborationUsesSender||request.RelayPlan?.Steps.Any(step=>step.AgentId==request.From)==true;
         var dedicatedSender=request.Collaboration is {IndependentAcceptance:true} independent&&independent.AuthorId==request.To;
-        var senderByCli=planUsesSender&&CliExtension(request.From) is {} senderExtension&&
-            (dedicatedSender||request.OriginSessionId is not null&&CliRecipes.ResumeCommand(senderExtension.Recipe) is not null);
+        var senderExtension=CliExtension(request.From);
+        var senderByCli=planUsesSender&&senderExtension is {} sender&&
+            (dedicatedSender||(request.OriginSessionId is not null
+                ?CliRecipes.ResumeCommand(sender.Recipe) is not null
+                :request.OriginNewSession&&sender.CanCreate));
         if(!dedicatedSender&&collaborationUsesSender&&request.OriginSessionId is not null&&!senderByCli)
             throw new RelayException("session_resume_unsupported","发送方需要配置准确会话续接命令，才能通过 CLI 把回稿送回原会话；也可以不选来源会话，改为手动传回。");
         foreach(var cwd in new[]{request.OriginCwd,request.TargetCwd})
@@ -53,6 +56,7 @@ public sealed partial class RelayService
         finally{File.Delete(source);}
         var taskId=created.Task.TaskId;
         if(request.OriginSessionId is not null)BindManualTaskSession(taskId,request.From,request.OriginSessionId,request.OriginCwd);
+        else if(request.OriginNewSession&&planUsesSender)UseNewTaskSession(taskId,request.From);
         if(request.TargetSessionId is not null)BindManualTaskSession(taskId,request.To,request.TargetSessionId,request.TargetCwd);
         else UseNewTaskSession(taskId,request.To);
         ConfigureFileHandoff(taskId,options);

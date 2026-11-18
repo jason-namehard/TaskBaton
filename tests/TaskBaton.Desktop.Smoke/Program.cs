@@ -624,6 +624,11 @@ internal static partial class Program
         var automaticOptions=new CliHandoffDialog(window,station,"en");
         await Show(automaticOptions,dialog=>
         {
+            Check(Find<RadioButton>(dialog,"CliTaskOriginNewSession").IsChecked==true&&!Find<Button>(dialog,"CliTaskOrigin").IsEnabled,
+                "The sender conversation defaults to a new conversation");
+            Find<RadioButton>(dialog,"CliTaskOriginExistingSession").IsChecked=true;
+            Check(Find<Button>(dialog,"CliTaskOrigin").IsEnabled,"Choosing an existing sender conversation enables the picker");
+            Find<RadioButton>(dialog,"CliTaskOriginNewSession").IsChecked=true;
             Check(Find<StackPanel>(dialog,"CliTaskReviewOptions").Visibility==Visibility.Collapsed,"Single handoff hides reviewer, criteria, and review limit controls");
             Find<RadioButton>(dialog,"CliTaskLoop").IsChecked=true;
             Find<RadioButton>(dialog,"CliTaskAutoCriteria").IsChecked=true;

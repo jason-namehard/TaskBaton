@@ -20,7 +20,7 @@ public sealed partial class RelayService
         if (extension is null || extension.Block is not null) return false;
         var binding = TaskSession(task.TaskId, recipient, SessionPurpose(task, recipient));
         if (UsesIndependentReviewSession(task, recipient) && binding is not { IndependentReview: true }) return false;
-        if (task.Collaboration?.Phase == "criteria" && binding?.SessionId is null) return false;
+        if (task.Collaboration?.Phase == "criteria" && (binding is null || binding.Binding == "ephemeral")) return false;
         if (task.RelaySteps is not null && recipient == task.RequesterId && binding is null) return false;
         if (binding?.SessionId is not null && CliRecipes.ResumeCommand(extension.Recipe) is null) return false;
         if (binding?.Binding == "ephemeral" || task.ManualTurn > 0 && binding is null) return false;

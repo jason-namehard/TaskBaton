@@ -46,7 +46,7 @@ public static class ManualTransfers
         ["next_action"] = "字符串，写给下一步的具体工作",
         ["outcome"] = "字符串，取当前上下文列出的 outcome 之一",
         ["open_items"] = "字符串数组，逐条列出未解决问题",
-        ["deliverable"] = "字符串，最终交付物的路径或一句话交付说明（不能写成数组或对象）",
+        ["deliverable"] = "字符串，最终交付物的路径或一句话交付说明（数组会合并为分号分隔的文本）",
         ["task_complete"] = "true 或 false",
         ["acceptance_criteria"] = "字符串"
     };
@@ -61,7 +61,101 @@ public static class ManualTransfers
     }
 
     public static ManualReceipt ParseReceipt(string json, string? baseDirectory = null) =>
-        Read<ManualReceipt>(NormalizeProtocolReceipt(json, baseDirectory));
+        Read<ManualReceipt>(NormalizeReceiptFields(NormalizeProtocolReceipt(json, baseDirectory)));
+
+    /// <summary>
+    /// Real hosts often serialize a list as a bulleted string, or a boolean as "true"/"false".
+    /// Normalize those harmless shape differences before the strict ledger contract is applied.
+    /// </summary>
+    internal static string NormalizeReceiptFields(string json)
+    {
+        JsonNode? node;
+        try { node = JsonNode.Parse(json); }
+        catch (JsonException) { return json; }
+        if (node is not JsonObject obj) return json;
+
+        if (obj["open_items"] is { } openItems)
+            obj["open_items"] = NormalizeOpenItems(openItems);
+        if (obj["deliverable"] is JsonArray deliverables)
+            obj["deliverable"] = string.Join("; ", deliverables.Select(Text).Where(value => value.Length > 0));
+        if (obj["turn"] is JsonValue turnValue && turnValue.TryGetValue<string>(out var turnText) &&
+            int.TryParse(turnText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var turn))
+            obj["turn"] = turn;
+        NormalizeBoolean(obj, "needs_reply");
+        NormalizeBoolean(obj, "task_complete");
+        NormalizeLowercase(obj, "status");
+        NormalizeLowercase(obj, "outcome");
+        return obj.ToJsonString();
+
+        static JsonNode? NormalizeOpenItems(JsonNode value)
+        {
+            if (value is JsonObject wrapper && wrapper["items"] is JsonArray wrapped) value = wrapped;
+            if (value is JsonValue scalar && scalar.TryGetValue<string>(out var text))
+            {
+                var trimmed = text.Trim();
+                if (trimmed.StartsWith('[') && TryParseArray(trimmed) is { } parsed) value = parsed;
+                else
+                {
+                    var items = SplitItems(trimmed).Select(item => (JsonNode?)JsonValue.Create(item)).ToArray();
+                    return new JsonArray(items);
+                }
+            }
+            if (value is not JsonArray array) return value.DeepClone();
+            var normalized = new JsonArray();
+            foreach (var item in array)
+            {
+                var itemText = Text(item).Trim();
+                if (itemText.Length > 0) normalized.Add(itemText);
+            }
+            return normalized;
+        }
+
+        static JsonArray? TryParseArray(string text)
+        {
+            try { return JsonNode.Parse(text) as JsonArray; }
+            catch (JsonException) { return null; }
+        }
+
+        static IEnumerable<string> SplitItems(string text)
+        {
+            if (text.Length == 0 || text is "[]" ||
+                text.Equals("none", StringComparison.OrdinalIgnoreCase) ||
+                text.Equals("n/a", StringComparison.OrdinalIgnoreCase) || text == "无") yield break;
+            var lines = text.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (lines.Length == 1 && (text.Contains('；') || text.Contains(';')))
+                lines = text.Split(['；', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            foreach (var line in lines)
+            {
+                var item = System.Text.RegularExpressions.Regex.Replace(line, @"^\s*(?:[-*•]|\d+[.)])\s*", "");
+                if (item.Length > 0) yield return item;
+            }
+        }
+
+        static string Text(JsonNode? value)
+        {
+            if (value is null) return "";
+            if (value is JsonValue scalar)
+            {
+                if (scalar.TryGetValue<string>(out var text)) return text;
+                if (scalar.TryGetValue<bool>(out var flag)) return flag ? "true" : "false";
+                return scalar.ToJsonString();
+            }
+            return value.ToJsonString();
+        }
+
+        static void NormalizeBoolean(JsonObject obj, string key)
+        {
+            if (obj[key] is JsonValue value && value.TryGetValue<string>(out var text) &&
+                bool.TryParse(text.Trim(), out var parsed))
+                obj[key] = parsed;
+        }
+
+        static void NormalizeLowercase(JsonObject obj, string key)
+        {
+            if (obj[key] is JsonValue value && value.TryGetValue<string>(out var text))
+                obj[key] = text.Trim().ToLowerInvariant();
+        }
+    }
 
     /// <summary>
     /// A handoff/1 receipt.json uses the portable protocol shape. Map its portable fields onto the ledger's receipt
@@ -150,7 +244,7 @@ public static class ManualTransfers
             var expected = ReceiptHints.TryGetValue(field, out var hint) ? hint : "契约要求的类型";
             var found = actual is null ? "无法识别的值" : actual;
             var advice = field == "deliverable"
-                ? "例如 \"deliverable\": \"D:\\\\project\\\\out\\\\report.md\"；不要写成数组或对象。"
+                ? "例如 \"deliverable\": \"D:\\\\project\\\\out\\\\report.md\"；多个路径可用分号分隔。"
                 : "请按当前任务上下文中的回执模板重写该字段。";
             return $"{label}格式不正确：字段 {field} 应为{expected}，实际是{found}，未导入。{advice}";
         }

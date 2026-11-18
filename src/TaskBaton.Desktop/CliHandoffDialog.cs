@@ -11,12 +11,13 @@ public sealed class CliHandoffDialog : Window
     public SessionRecord? Origin { get; private set; }
     public SessionRecord? Target { get; private set; }
     public string OriginBinding { get; private set; }="user_selected";
+    public bool OriginNewSession { get; private set; }=true;
     public string TargetBinding { get; private set; }="user_selected";
 
     public CliHandoffDialog(Window owner,RelayService service,string language)
     {
         var ui=new EntryDialogLayout(this,owner,UiText.Translate("New task",language),language);
-        ui.Body.Children.Add(ui.Note("Write the first prompt that starts the task and choose the conversations. Agents with a bridge receive it automatically; for others you copy the prompt. A real call may incur model charges."));
+        ui.Body.Children.Add(ui.Note("Both sides can start a new conversation or use an existing one. With a verified bridge, Relay sends turns automatically; otherwise copy the prompt. A real call may incur model charges."));
         var agents=service.Agents().Select(a=>new HandoffAgentOption(a.AgentId,a.DisplayName??a.AgentId)).ToArray();
         ComboBox AgentChoice(string label,string name,int index)
         {
@@ -25,14 +26,20 @@ public sealed class CliHandoffDialog : Window
             AutomationProperties.SetAutomationId(choice,name);ui.Body.Children.Add(choice);return choice;
         }
         var from=AgentChoice("Sender","CliTaskFrom",0);
-        var originLabel=ui.Note("Choose the source conversation for exact replies.");ui.Body.Children.Add(originLabel);
-        ui.Button(ui.Body,"Choose source conversation","CliTaskOrigin",()=>
+        var originCreate=new RadioButton{Name="CliTaskOriginNewSession",Content=ui.T("New conversation"),IsChecked=true,Margin=new(0,4,0,4)};
+        var originExisting=new RadioButton{Name="CliTaskOriginExistingSession",Content=ui.T("Use existing conversation"),Margin=new(0,2,0,6)};
+        ui.Body.Children.Add(originCreate);ui.Body.Children.Add(originExisting);
+        var originLabel=ui.Note("New conversation");ui.Body.Children.Add(originLabel);
+        var chooseOrigin=ui.Button(ui.Body,"Choose source conversation","CliTaskOrigin",()=>
         {
             if(from.SelectedValue is not string id)throw new RelayException("agent_required",ui.T("Select an Agent."));
             var picker=new SessionPickerDialog(this,service,id,language);
             if(picker.ShowDialog()!=true)return;
             Origin=picker.SelectedSession;OriginBinding=picker.Binding;originLabel.Text=(Origin!.Title??Origin.SessionId)+"\n"+Origin.Cwd;
         });
+        chooseOrigin.IsEnabled=false;
+        originCreate.Checked+=(_,_)=>{chooseOrigin.IsEnabled=false;Origin=null;originLabel.Text=ui.T("New conversation");};
+        originExisting.Checked+=(_,_)=>chooseOrigin.IsEnabled=true;
         var to=AgentChoice("Recipient","CliTaskTo",Math.Min(1,agents.Length-1));
         var bridgeCard=BridgePresentation.Card(this,"CliTaskBridgeCard");ui.Body.Children.Add(bridgeCard);
         var imageDelivery=ui.Note("Images are saved with the task. The recipient Agent needs image-reading support.");
@@ -67,7 +74,7 @@ public sealed class CliHandoffDialog : Window
             Target=picker.SelectedSession;TargetBinding=picker.Binding;targetLabel.Text=(Target!.Title??Target.SessionId)+"\n"+Target.Cwd;
         });choose.IsEnabled=false;
         create.Checked+=(_,_)=>{choose.IsEnabled=false;newCwd.IsEnabled=true;};existing.Checked+=(_,_)=>{choose.IsEnabled=true;newCwd.IsEnabled=false;};
-        from.SelectionChanged+=(_,_)=>{Origin=null;originLabel.Text=ui.T("Choose the source conversation for exact replies.");};
+        from.SelectionChanged+=(_,_)=>{Origin=null;originCreate.IsChecked=true;originLabel.Text=ui.T("New conversation");};
         to.SelectionChanged+=(_,_)=>{Target=null;targetLabel.Text=ui.T("New conversation");create.IsChecked=true;ShowBridge();};
         var composer=new ImageComposer(this,language,message=>
         {
@@ -81,7 +88,7 @@ public sealed class CliHandoffDialog : Window
         ui.Body.Children.Add(ui.Note("Paste or drop images into the first prompt."));
         composer.AttachmentsChanged+=(_,_)=>ui.Status.Text="";
         var options=new CollaborationOptionsPanel(ui,ui.Body,"CliTask",service.Settings().TaskTimeoutMinutes,true,from,to);
-        ui.Body.Children.Add(ui.Note("Chosen conversations stay bound to this task. Without a source conversation, turns for the sender are copied manually."));
+        ui.Body.Children.Add(ui.Note("Both sides' conversation choices stay bound to this task. New conversations are created when Relay sends the first turn."));
         ui.Button(ui.Actions,"Create task","SendCliTask",()=>
         {
             if(from.SelectedValue is not string sender||to.SelectedValue is not string recipient)throw new RelayException("agent_required",ui.T("Select an Agent."));
@@ -92,9 +99,15 @@ public sealed class CliHandoffDialog : Window
             var dedicatedTarget=choice.Collaboration is {IndependentAcceptance:true} review&&review.AuthorId==sender;
             if(!dedicatedTarget&&existing.IsChecked==true&&Target is null)
                 throw new RelayException("session_selection_required",ui.T("Select a conversation first."));
+            var originNew=originCreate.IsChecked==true;
+            var senderUsed=choice.Collaboration is {} loop&&(loop.AuthorId==sender||loop.ReviewerId==sender)||
+                choice.RelayPlan?.Steps.Any(step=>step.AgentId==sender)==true;
+            if(senderUsed&&!originNew&&Origin is null)
+                throw new RelayException("session_selection_required",ui.T("Select a conversation first."));
+            OriginNewSession=originNew;
             Result=new(sender,recipient,prompt.Text,Origin?.SessionId,existing.IsChecked==true&&!dedicatedTarget?Target!.SessionId:null,
                 false,Origin?.Cwd,existing.IsChecked==true?Target?.Cwd:string.IsNullOrWhiteSpace(newCwd.Text)?null:newCwd.Text.Trim(),
-                choice.Collaboration,choice.AutoDeliver,choice.TurnTimeoutMinutes,images.Length>0?images:null,choice.RelayPlan);
+                choice.Collaboration,choice.AutoDeliver,choice.TurnTimeoutMinutes,images.Length>0?images:null,choice.RelayPlan,originNew);
             DialogResult=true;
         },true);
         var cancel=ui.Button(ui.Actions,"Cancel","CancelCliTask",()=>DialogResult=false);cancel.IsCancel=true;

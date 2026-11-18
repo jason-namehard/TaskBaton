@@ -5,6 +5,8 @@
 - 新增免安装便携版：包根目录 `TaskBaton.exe` 双击启动，数据固定在同目录 `data\`，不读写 `%LOCALAPPDATA%\TaskBaton`。
 - 便携版内含 CLI（`cli\taskbaton.exe`）、MCP（`mcp\taskbaton-mcp.exe`）与通知程序；同时兼容安装版目录结构。
 - 新增 `scripts/build-portable.ps1`，生成自包含的 win-x64 目录和可选 ZIP；`taskbaton.portable` 标记文件用于识别便携模式。
+- 回执兼容：`open_items` 以项目符号/编号/JSON 字符串形式提交时自动转为数组；`deliverable` 数组合并为文本；`needs_reply`、`task_complete`、`turn`、`status`、`outcome` 的常见字符串形式自动归一化。
+- 新建任务时发送方也可选择新会话或已有会话；选手建时 Relay 在发送第一轮时创建会话，不再要求用户先复制提示词。
 
 ## 0.6.0 — 2026-11-18
 
