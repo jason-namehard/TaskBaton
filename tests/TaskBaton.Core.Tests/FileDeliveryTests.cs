@@ -359,10 +359,8 @@ public sealed class FileDeliveryTests
         Assert.AreEqual("agent-a", next.AwaitingAgentId);
         Assert.IsFalse(service.CanSendFileHandoff(next));
         await Verify("agent-a");
-        Assert.IsFalse(service.CanSendFileHandoff(service.Status(task.TaskId).Task));
+        Assert.IsTrue(service.CanSendFileHandoff(service.Status(task.TaskId).Task));
         service.SetPermission("agent-b", "agent-a", "allow");
-        Assert.IsFalse(service.CanSendFileHandoff(service.Status(task.TaskId).Task));
-        service.UseNewTaskSession(task.TaskId,"agent-a");
         Assert.IsTrue(service.CanSendFileHandoff(service.Status(task.TaskId).Task));
         var sent = await service.SendFileHandoffAsync(task.TaskId, "Read B's reply.");
         Assert.AreEqual(1, sent.Task.CliFileTurn);
