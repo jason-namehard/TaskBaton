@@ -1694,6 +1694,11 @@ internal static partial class Program
         var found=InstallLayout.FindFileForRoot(layout,"taskbaton.exe","cli/taskbaton.exe");
         Check(string.Equals(found,Path.Combine(layout,"cli","taskbaton.exe"),StringComparison.Ordinal),
             "Portable CLI lookup ignores the case-only desktop executable");
+        var command=AgentEntryDialog.ResolveRelayCommandForRoot(layout);
+        Check(command is not null&&command.Contains("cli",StringComparison.OrdinalIgnoreCase)&&
+            command.Contains("taskbaton.exe",StringComparison.OrdinalIgnoreCase)&&
+            !command.Contains("TaskBaton.exe",StringComparison.Ordinal),
+            "Portable agent setup prompt points at cli/taskbaton.exe, not the desktop host");
     }
     private static void Check(bool passed,string check){if(!passed)throw new InvalidOperationException(check);checks.Add(check);}
     private static void Skip(string reason)=>skipped.Add(reason);

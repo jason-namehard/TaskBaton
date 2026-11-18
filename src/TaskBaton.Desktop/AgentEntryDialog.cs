@@ -138,17 +138,19 @@ public sealed class AgentEntryDialog : Window
         var cancel = ui.Button(ui.Actions, "Cancel", "CancelAgentEntry", () => DialogResult = false); cancel.IsCancel = true;
     }
 
-    internal static string? ResolveRelayCommand()
+    internal static string? ResolveRelayCommand() => ResolveRelayCommandForRoot(AppContext.BaseDirectory);
+
+    internal static string? ResolveRelayCommandForRoot(string baseDirectory)
     {
         static string Quote(string value) => "'" + value.Replace("'", "''", StringComparison.Ordinal) + "'";
-        var published = InstallLayout.FindFile("taskbaton.exe", Path.Combine("cli", "taskbaton.exe"),
+        var published = InstallLayout.FindFileForRoot(baseDirectory, "taskbaton.exe", Path.Combine("cli", "taskbaton.exe"),
             Path.Combine("..", "taskbaton.exe"), "relay.exe", Path.Combine("cli", "relay.exe"), Path.Combine("..", "relay.exe"));
         if (published is not null) return "& " + Quote(published);
-        var publishedDll = InstallLayout.FindFile("taskbaton.dll", Path.Combine("cli", "taskbaton.dll"),
+        var publishedDll = InstallLayout.FindFileForRoot(baseDirectory, "taskbaton.dll", Path.Combine("cli", "taskbaton.dll"),
             Path.Combine("..", "taskbaton.dll"), "relay.dll", Path.Combine("cli", "relay.dll"), Path.Combine("..", "relay.dll"));
         if (publishedDll is not null) return RuntimeCommand() + " " + Quote(publishedDll);
         // Source runs use an actual built CLI; never fabricate an executable path.
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        for (var directory = new DirectoryInfo(baseDirectory); directory is not null; directory = directory.Parent)
         {
             if (!File.Exists(Path.Combine(directory.FullName, "TaskBaton.slnx"))) continue;
             var cli = Path.Combine(directory.FullName, "src", "TaskBaton.Cli", "bin", "Release", "net10.0", "taskbaton.dll");
