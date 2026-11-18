@@ -56,6 +56,7 @@ internal static partial class Program
         var navigation=(ListBox)window.FindName("Navigation");
         void Navigate(string page){navigation.SelectedItem=navigation.Items.Cast<ListBoxItem>().Single(i=>(string)i.Tag==page);window.UpdateLayout();}
         await Wait(()=>((TextBlock)window.FindName("StatusText")).Text!="Working…");
+        CheckInstallLayout(root);
         await CheckTray(window);
         await CheckNavigationAndSounds(window,root);
         await CheckCloseBehavior(window,root);
@@ -1683,6 +1684,16 @@ internal static partial class Program
             foreach(var child in LogicalTreeHelper.GetChildren(item).OfType<DependencyObject>())pending.Push(child);
             if(item is Visual)for(var i=0;i<VisualTreeHelper.GetChildrenCount(item);i++)pending.Push(VisualTreeHelper.GetChild(item,i));
         }
+    }
+    private static void CheckInstallLayout(string root)
+    {
+        var layout=Path.Combine(root,"layout-probe");
+        Directory.CreateDirectory(Path.Combine(layout,"cli"));
+        File.WriteAllText(Path.Combine(layout,"TaskBaton.exe"),"");
+        File.WriteAllText(Path.Combine(layout,"cli","taskbaton.exe"),"");
+        var found=InstallLayout.FindFileForRoot(layout,"taskbaton.exe","cli/taskbaton.exe");
+        Check(string.Equals(found,Path.Combine(layout,"cli","taskbaton.exe"),StringComparison.Ordinal),
+            "Portable CLI lookup ignores the case-only desktop executable");
     }
     private static void Check(bool passed,string check){if(!passed)throw new InvalidOperationException(check);checks.Add(check);}
     private static void Skip(string reason)=>skipped.Add(reason);
