@@ -97,7 +97,7 @@ Requirements: the installer and the desktop app bundle their runtime, including 
 ### Automatic CLI transfer
 
 1. Register A and B. **One-click setup** in **New Agent** reads CLI help and non-secret settings, then imports a calling method when one is available. If the local interface cannot run, use the manual fields instead of pasting a configuration block.
-2. Choose **New task → New automatic transfer task**. Select A (and optionally the source conversation; without one, the turn for A is copied manually), select B, and choose a new or existing target conversation. Write the work request; TaskBaton prepares the prompt and calls the selected CLI.
+2. Choose **New task → New automatic transfer task**. Select A and B, choose a new or existing conversation for each side, and write the work request; when a bridge is verified TaskBaton injects the prompt into the chosen conversation, otherwise you copy it.
 3. Choose a **single handoff**, **keep revising until the review passes**, or a **fixed relay**. Review mode shows the final reviewer, acceptance criteria and review limit. Enter criteria or let the initiating Agent prepare them. The default limit is five reviews, and zero allows unlimited reviews. Approval completes the task. If the last allowed review requests changes, TaskBaton pauses before sending the next revision. Independent acceptance starts in a new conversation dedicated to reviewing this task. Later reviews can resume that conversation.
 4. Create the task. Explicitly allow any direction that is not enabled yet, since automatic sending requires a verified method for that Agent. The board names the current worker, role, round and phase. Later turns resume the exact bound conversation; if that conversation is missing, TaskBaton asks for another choice instead of falling back to the latest one.
 
@@ -107,7 +107,7 @@ Choose **Direct handoff to the recipient**, **Work then hand off**, **Test and m
 
 For **Custom steps**, write one step per line, such as `agent=work`, `agent:test=check the work` or `agent:modify=apply the test report`. Each step receives its own duty and the previous handover note. A final modify step after a test is shown as **Modified without retest**.
 
-Each Agent uses its chosen conversation on its first turn. When the Agent works again, TaskBaton reuses the exact conversation by default, or starts a new one if selected. Without a chosen source conversation, steps assigned to the sender use manual delivery. Each turn keeps its own `context.json` and `receipt.json` under `.relay/turn-<n>/`. TaskBaton also reads the attempt-level receipt used by 0.3.0.
+Each Agent uses its chosen conversation on its first turn; a new conversation is created when Relay first sends to that Agent. When the Agent works again, TaskBaton reuses the exact conversation by default, or starts a new one if selected. Each turn keeps its own `context.json` and `receipt.json` under `.relay/turn-<n>/`. TaskBaton also reads the attempt-level receipt used by 0.3.0.
 
 Statuses are separate facts: **sent / delivery unknown / host confirmed delivery**, **Agent declared received / working / submitted**, **host turn ended**, and **flow finished**. A submitted receipt is not proof that the host stopped: while TaskBaton's own call is still running, the next step is not started automatically, and the board says "result submitted · host end unknown". Receipts that name the wrong field or use the wrong type are rejected with the field name, the value found and the accepted form, and the file is kept.
 
