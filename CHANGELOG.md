@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1-preview.1 — 2026-11-18
+
+- 新增免安装便携版：包根目录 `TaskBaton.exe` 双击启动，数据固定在同目录 `data\`，不读写 `%LOCALAPPDATA%\TaskBaton`。
+- 便携版内含 CLI（`cli\taskbaton.exe`）、MCP（`mcp\taskbaton-mcp.exe`）与通知程序；同时兼容安装版目录结构。
+- 新增 `scripts/build-portable.ps1`，生成自包含的 win-x64 目录和可选 ZIP；`taskbaton.portable` 标记文件用于识别便携模式。
+
 ## 0.6.0 — 2026-11-18
 
 - 内部标识、项目目录、命名空间、程序集改为 TaskBaton；CLI 主命令 `taskbaton`（别名 `tb`），MCP 为 `taskbaton-mcp`。
