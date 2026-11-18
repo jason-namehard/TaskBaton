@@ -30,11 +30,12 @@ internal sealed class CollaborationOptionsPanel
             AutomationProperties.SetAutomationId(choice, prefix + name);
             return choice;
         }
-        parent.Children.Add(ui.Note("Collaboration"));
+        parent.Children.Add(ui.Note("How should this task run?"));
         var single = Choice("Single handoff", "Single", "Mode", true);
         loop = Choice("Keep revising until the review passes", "Loop", "Mode", false);
         relay = Choice("Relay with planned steps", "Relay", "Mode", false);
         parent.Children.Add(single); parent.Children.Add(loop); parent.Children.Add(relay);
+        parent.Children.Add(ui.Note("Choose by goal: one delivery → Single handoff. Repeated fixes until approved → Review loop. You already know every step → Planned relay."));
         var relayDetails = new StackPanel { Margin = new(18, 4, 0, 8), Visibility = System.Windows.Visibility.Collapsed };
         parent.Children.Add(relayDetails);
         relayTemplate = new RelayTemplateEditor(ui, relayDetails, prefix, sender, recipient, prefix + "NewSessionEachTurn");

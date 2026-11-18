@@ -123,9 +123,8 @@ public partial class MainWindow
         var state = task.IsFileHandoff || task.Mode == "manual" ? FileState(task) : T(task.State.ToString());
         var (tone, group) = Classify(task);
         var (back, fore) = ToneKeys(tone);
-        var route = AgentName(task.RequesterId) + " → " + AgentName(task.RecipientId);
-        if (task.Collaboration is { } collaboration && collaboration.ReviewerId != task.RequesterId && collaboration.ReviewerId != task.RecipientId)
-            route += " · " + T("Review") + " " + AgentName(collaboration.ReviewerId);
+        var (routeFrom, routeTo) = CurrentRoute(task);
+        var route = AgentName(routeFrom) + " → " + AgentName(routeTo);
         return new TaskRow(task.TaskId, route,
             T(task.Mode == "manual" ? "Manual transfer" : "Automatic transfer"), state, task.CreatedAt, task.State.ToString(),
             AgentName(task.RequesterId), AgentName(task.RecipientId), Theme(AvatarKey(task.RequesterId)), Theme(AvatarKey(task.RecipientId)),
@@ -226,6 +225,23 @@ public partial class MainWindow
         AddTaskOperatorActions(footer, task);
     }
 
+    /// <summary>The direction of the turn in progress, not the original requester→recipient pair.</summary>
+    private (string From, string To) CurrentRoute(TaskRecord task)
+    {
+        var to = task.AwaitingAgentId ?? task.RecipientId;
+        string? from = null;
+        if (task.Collaboration is { History.Count: > 0 } collaboration)
+            from = collaboration.History[^1].AgentId;
+        else if (task.RelaySteps is { Length: > 0 } steps)
+        {
+            var index = Math.Clamp(task.ManualTurn, 0, steps.Length - 1);
+            from = index > 0 ? steps[index - 1].AgentId : task.RequesterId;
+        }
+        from ??= task.TurnStatuses.LastOrDefault(entry => entry.Accepted)?.Sender ?? task.RequesterId;
+        if (from == to) from = to == task.RequesterId ? task.RecipientId : task.RequesterId;
+        return (from, to);
+    }
+
     /// <summary>Route, request title and state pill at the top of the detail card.</summary>
     private void DetailHeader(Panel section, TaskRecord task, TaskRow row)
     {
@@ -233,7 +249,8 @@ public partial class MainWindow
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new(1, GridUnitType.Star) });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var left = new StackPanel();
-        left.Children.Add(RouteLine(task.RequesterId, task.RecipientId, 24, 16));
+        var (from, to) = CurrentRoute(task);
+        left.Children.Add(RouteLine(from, to, 24, 16));
         left.Children.Add(Muted(row.Title, 12.5, new(0, 6, 0, 0)));
         head.Children.Add(left);
         var pill = Pill(row.State, row.Tone); pill.Margin = new(12, 2, 0, 0); pill.VerticalAlignment = VerticalAlignment.Top; pill.MaxWidth = 140;

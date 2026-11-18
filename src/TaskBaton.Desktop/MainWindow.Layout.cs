@@ -138,21 +138,23 @@ public partial class MainWindow
     /// <summary>"Avatar Name → Avatar Name", the way every handoff is named.</summary>
     private Grid RouteLine(string from, string to, double size = 22, double fontSize = 13.5)
     {
-        var row = new Grid { VerticalAlignment = VerticalAlignment.Center };
-        foreach (var width in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star) })
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
+        // Auto columns keep both names next to the arrow. Star columns used to push the arrow into
+        // the middle of the card and wrapped long display names such as DSH's.
+        var row = new Grid { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
+        for (var i = 0; i < 5; i++) row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         void Agent(string id, int avatarColumn)
         {
             var avatar = Avatar(id, size); Grid.SetColumn(avatar, avatarColumn); row.Children.Add(avatar);
             var name = AgentName(id);
             var label = new TextBlock { Text = name, FontSize = fontSize, FontWeight = FontWeights.SemiBold, Margin = new(7, 0, 0, 0),
-                TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, ToolTip = name };
+                TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 190,
+                VerticalAlignment = VerticalAlignment.Center, ToolTip = name };
             AutomationProperties.SetAutomationId(label, "RouteName_" + from + "_" + to + "_" + id);
             Grid.SetColumn(label, avatarColumn + 1); row.Children.Add(label);
         }
         Agent(from, 0);
         var arrow = Icons.Create("Arrow", size: 15, brushKey: "FaintBrush");
-        arrow.Margin = new(9, 0, 9, 0);
+        arrow.Margin = new(7, 0, 7, 0);
         Grid.SetColumn(arrow, 2);
         row.Children.Add(arrow);
         Agent(to, 3);

@@ -1350,8 +1350,9 @@ internal static partial class Program
             foreach(var (id,name) in new[]{("long-a",first),("long-b",second)})
             {
                 var labels=FindAll<TextBlock>(window).Where(t=>AutomationProperties.GetAutomationId(t).StartsWith("RouteName_",StringComparison.Ordinal)&&t.Text==name).ToArray();
-                Check(labels.Length>0&&labels.All(label=>label.TextWrapping==TextWrapping.Wrap&&label.ActualWidth>0&&label.ActualHeight>label.FontSize*1.8),
-                    page+" wraps the complete Agent name at the minimum window width");
+                Check(labels.Length>0&&labels.All(label=>label.TextWrapping==TextWrapping.NoWrap&&label.Text==name&&
+                        Equals(label.ToolTip,name)&&label.ActualWidth>0&&label.ActualHeight<=label.FontSize*1.8),
+                    page+" keeps the complete Agent name on one line at the minimum window width");
             }
         }
         CheckNames("Task details");

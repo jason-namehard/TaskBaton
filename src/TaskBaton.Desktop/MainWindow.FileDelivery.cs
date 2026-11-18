@@ -69,6 +69,8 @@ public partial class MainWindow
                 Name="RecoveryConversation",Header=T("View target conversation"),Content=details,Margin=new(0,8,0,0)
             });
         }
+        else if (binding?.Binding == "new" || task.CliFileStatus == "submitting")
+            parent.Children.Insert(parent.Children.IndexOf(actions),Muted(T("Relay is creating this conversation; the host will return its ID when the turn starts."),12.5,new(0,8,0,0)));
         else
             parent.Children.Insert(parent.Children.IndexOf(actions),Muted(T("The target conversation ID is still unknown."),12.5,new(0,8,0,0)));
 
