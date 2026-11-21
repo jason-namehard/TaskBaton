@@ -27,9 +27,9 @@ internal sealed class RelayTemplateEditor
             return choice;
         }
 
-        templates = Choice("Relay template", "RelayTemplate", "Custom steps", "Direct handoff to the recipient",
-            "Work then hand off", "Test and modify once", "Test and modify twice", "Stop if tests pass");
-        start = Choice("First Agent", "RelayStart", "Sender", "Recipient");
+        templates = Choice("Cycle template", "RelayTemplate", "Custom steps", "Direct to recipient (0 batons)",
+            "Sender works, then hands off (1 baton)", "Develop, test, modify (2 batons)", "Two test-and-modify passes (4 batons)", "Stop if tests pass");
+        start = Choice("First baton Agent", "RelayStart", "Sender", "Recipient");
         var startLabel = parent.Children[parent.Children.Count - 2];
         var summary = ui.Note("");
         summary.Name = prefix + "RelaySummary";
@@ -37,7 +37,7 @@ internal sealed class RelayTemplateEditor
 
         var advanced = new StackPanel();
         parent.Children.Add(advanced);
-        advanced.Children.Add(ui.Note("Write one step per line: agent=work, agent:test=check, or agent:modify=apply the test report."));
+        advanced.Children.Add(ui.Note("Write one step per line: agent=work, agent:test=check, or agent:modify=apply the test report. Handoffs = steps - 1."));
         custom = ui.Field(advanced, "Steps", prefix + "RelaySteps", multiline: true);
         custom.Height = 82;
 
@@ -103,10 +103,12 @@ internal sealed class RelayTemplateEditor
                 ? string.Join(" → ", route.Take(2)) + "\n" + string.Format(culture,
                     ui.T("If tests pass, stop. If tests fail, continue with {0}."), route[2])
                 : roles.Length == 1
-                ? string.Format(culture, ui.T("Direct to {0} · Ends after this step"), to)
-                : string.Join(" → ", route) + "\n" + string.Format(culture,
-                    ui.T(roles.Length == 2 ? "{0} steps · {1} handoff · Ends with {2}" : "{0} steps · {1} handoffs · Ends with {2}"),
-                    roles.Length, RelayService.HandoffCount(roles.Length), route[^1]);
+                ? string.Format(culture, ui.T("Direct to {0} · 0 batons"), to)
+                : string.Join(" → ", route) + "\n" +
+                    (RelayService.HandoffCount(roles.Length) == 1
+                        ? ui.T("1 baton")
+                        : string.Format(culture, ui.T("{0} batons"), RelayService.HandoffCount(roles.Length))) +
+                    " · " + string.Format(culture, ui.T("Ends with {0}"), route[^1]);
             summary.Visibility = Visibility.Visible;
         }
 

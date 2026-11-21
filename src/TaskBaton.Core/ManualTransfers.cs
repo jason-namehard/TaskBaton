@@ -706,7 +706,7 @@ public sealed partial class RelayService
             return;
         }
         if (!task.ManualContinuous && task.ManualTurn >= limit)
-            PauseFileHandoff(s, task, "round_limit", $"交接已往返 {limit} 轮，已暂停继续传递，避免重复往返。请决定追加轮数继续、取消或人工标记完成。", TaskState.AwaitingReply);
+            PauseFileHandoff(s, task, "round_limit", $"交接已往返 {limit} 次，已暂停继续传递，避免重复往返。请决定追加验收次数继续、取消或人工标记完成。", TaskState.AwaitingReply);
     }
 
     /// <summary>The declared duty of the next step leads; the finished step's hand-over note follows it.</summary>

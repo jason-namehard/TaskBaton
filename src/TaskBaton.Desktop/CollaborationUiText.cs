@@ -61,8 +61,8 @@ internal static class CollaborationUiText
         Add("Initiating Agent creates the acceptance criteria","由发起方 Agent 自动拟定验收标准","由發起方 Agent 自動擬定驗收標準","依頼側 Agent が基準を作成","발신 Agent가 기준 작성","El agente emisor prepara los criterios");
         Add("When the initiating Agent creates criteria, Relay first asks it to write the criteria. Relay sends it automatically when its bridge is verified; otherwise copy the prompt to it.","自动拟定时，先由发起方 Agent 写入标准，再开始交接。桥接已验证时 Relay 会自动发送；否则手动复制提示词给它。","自動擬定時，先由發起方 Agent 寫入標準，再開始交接。橋接已驗證時 Relay 會自動傳送；否則手動複製提示詞給它。","自動作成では依頼側が先に基準を書きます。ブリッジが検証済みなら自動送信し、そうでなければ手動で渡します。","자동 작성 시 발신 Agent가 먼저 기준을 작성합니다. 브리지가 검증되면 자동 전송하고, 아니면 수동으로 전달하세요.","El agente emisor prepara primero los criterios. Con un puente verificado, Relay lo envía solo; si no, copia el mensaje a mano.");
         Add("Review limit (0 means no limit)","验收次数上限（0 表示不设上限）","驗收次數上限（0 表示不設上限）","レビュー上限（0 は無制限）","검토 상한 (0은 무제한)","Límite de revisiones (0 sin límite)");
-        Add("Paused · Review limit reached","已暂停 · 验收轮数已用完","已暫停 · 驗收輪數已用完","一時停止 · レビュー上限に到達","일시 중지 · 검토 상한 도달","Pausado · Límite de revisiones alcanzado");
-        Add("Review limit reached · Acceptance pending","验收轮数已用完 · 尚未达标","驗收輪數已用完 · 尚未達標","レビュー上限に到達 · 基準未達","검토 상한 도달 · 기준 미충족","Límite de revisiones alcanzado · Aprobación pendiente");
+        Add("Paused · Review limit reached","已暂停 · 验收次数已用完","已暫停 · 驗收次數已用完","一時停止 · レビュー上限に到達","일시 중지 · 검토 상한 도달","Pausado · Límite de revisiones alcanzado");
+        Add("Review limit reached · Acceptance pending","验收次数已用完 · 尚未达标","驗收次數已用完 · 尚未達標","レビュー上限に到達 · 基準未達","검토 상한 도달 · 기준 미충족","Límite de revisiones alcanzado · Aprobación pendiente");
         Add("Acceptance passed","验收通过","驗收通過","レビュー合格","검토 통과","Revisión aprobada");
         Add("Use a dedicated conversation for independent acceptance","独立验收使用专用会话","獨立驗收使用專用會話","独立レビューに専用の会話を使う","독립 검토에 전용 대화 사용","Usar una conversación dedicada para la revisión independiente");
         Add("Dedicated review conversation","验收专用会话","驗收專用會話","レビュー専用の会話","검토 전용 대화","Conversación dedicada a la revisión");
@@ -78,7 +78,7 @@ internal static class CollaborationUiText
         Add("Enter the acceptance criteria or let the initiating Agent create them.","请填写验收标准，或选择由发起方 Agent 拟定。","請填寫驗收標準，或選擇由發起方 Agent 擬定。","基準を入力するか依頼側 Agent に作成させてください。","승인 기준을 입력하거나 발신 Agent가 작성하도록 선택하세요.","Introduce los criterios o deja que los prepare el agente emisor.");
         Add("Preparing acceptance criteria","拟定验收标准","擬定驗收標準","受け入れ基準を作成中","승인 기준 작성 중","Preparando criterios");
         Add("criteria_ready","验收标准已拟定","驗收標準已擬定","基準を作成","기준 작성 완료","Criterios preparados");
-        Add("Maximum review rounds","最多验收轮数","最多驗收輪數","最大レビュー回数","최대 검토 횟수","Rondas de revisión máximas");
+        Add("Maximum reviews","最多验收次数","最多驗收次數","最大レビュー回数","최대 검토 횟수","Rondas de revisión máximas");
         Add("Time limit per turn (minutes)","单轮时限（分钟）","單輪時限（分鐘）","1 回あたりの制限時間（分）","회차별 제한 시간(분)","Límite por turno (minutos)");
         Add("Send each next turn through CLI automatically once that Agent's CLI is verified (may incur model charges)",
             "对方 CLI 已验证时，后续每一轮自动通过 CLI 发送（可能产生模型费用）","對方 CLI 已驗證時，後續每一輪自動透過 CLI 傳送（可能產生模型費用）",
@@ -120,7 +120,7 @@ internal static class CollaborationUiText
         Add("Delivered","已交付","已交付","納品済み","전달 완료","Entregado");
         Add("Waiting for {0} · {1}","等待 {0} · {1}","等待 {0} · {1}","{0} を待機中 · {1}","{0} 대기 중 · {1}","Esperando a {0} · {1}");
         Add("{0} is processing · {1}","{0} 正在处理 · {1}","{0} 正在處理 · {1}","{0} が処理中 · {1}","{0} 처리 중 · {1}","{0} está trabajando · {1}");
-        Add("Review loop · Author {0} · Reviewer {1} · Review round {2}/{3}","持续修改与验收 · 作者 {0} · 验收者 {1} · 第 {2}/{3} 轮验收","持續修改與驗收 · 作者 {0} · 驗收者 {1} · 第 {2}/{3} 輪驗收",
+        Add("Development and review · Author {0} · Reviewer {1} · Review {2}/{3}","开发与审查 · 作者 {0} · 验收方 {1} · 第 {2}/{3} 次验收","開發與審查 · 作者 {0} · 驗收方 {1} · 第 {2}/{3} 次驗收",
             "修正とレビュー · 作成者 {0} · レビュー担当 {1} · レビュー {2}/{3} 回目","수정·검토 · 작성자 {0} · 검토자 {1} · 검토 {2}/{3}회차","Revisión · Autor {0} · Revisor {1} · Ronda {2}/{3}");
         Add("Open items","待解决问题","待解決問題","未解決の項目","미해결 항목","Pendientes");
         Add("Deliverable","交付物","交付物","成果物","결과물","Entregable");
@@ -129,9 +129,9 @@ internal static class CollaborationUiText
         Add("Next: if {0} accepts, the task is delivered; a new change goes back to {1} for review.","下一步：{0} 确认接受即交付；如再修改，则交回 {1} 复验。","下一步：{0} 確認接受即交付；如再修改，則交回 {1} 複驗。",
             "次：{0} が受け入れると納品。新たな変更は {1} の再レビューへ戻ります。","다음: {0}이(가) 수락하면 전달 완료, 새 변경은 {1}의 재검토로 돌아갑니다.","Siguiente: si {0} acepta, se entrega; un cambio nuevo vuelve a {1} para revisión.");
         Add("Next: {0} reviews the submission.","下一步：由 {0} 验收提交内容。","下一步：由 {0} 驗收提交內容。","次：{0} が提出物をレビューします。","다음: {0}이(가) 제출물을 검토합니다.","Siguiente: {0} revisa la entrega.");
-        Add("Turn {0} of at most {1}","第 {0} 轮，最多 {1} 轮","第 {0} 輪，最多 {1} 輪","{0} 回目（最大 {1} 回）","{0}회차 (최대 {1}회)","Turno {0} de {1} como máximo");
+        Add("Transfer {0} of at most {1}","第 {0} 次传递（最多 {1} 次）","第 {0} 次傳遞（最多 {1} 次）","{0} 回目（最大 {1} 回）","{0}회차 (최대 {1}회)","Turno {0} de {1} como máximo");
         Add("Note for the next Agent (optional)","给下一位 Agent 的说明（选填）","給下一位 Agent 的說明（選填）","次の Agent へのメモ（任意）","다음 Agent에게 남길 메모(선택)","Nota para el siguiente agente (opcional)");
-        Add("Continue with {0} more rounds","追加 {0} 轮并继续","追加 {0} 輪並繼續","{0} 回追加して続行","{0}회 추가 후 계속","Continuar con {0} rondas más");
+        Add("Continue with {0} more reviews","追加 {0} 次验收并继续","追加 {0} 次驗收並繼續","{0} 回追加して続行","{0}회 추가 후 계속","Continuar con {0} rondas más");
         Add("Continue","继续","繼續","続行","계속","Continuar");
         Add("submitted","已提交","已提交","提出","제출","Entregado para revisión");
         Add("changes_requested","要求修改","要求修改","修正依頼","수정 요청","Cambios solicitados");

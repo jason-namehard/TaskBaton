@@ -98,12 +98,17 @@ Requirements: the installer and the desktop app bundle their runtime, including 
 
 1. Register A and B. **One-click setup** in **New Agent** reads CLI help and non-secret settings, then imports a calling method when one is available. If the local interface cannot run, use the manual fields instead of pasting a configuration block.
 2. Choose **New task → New automatic transfer task**. Select A and B, choose a new or existing conversation for each side, and write the work request; when a bridge is verified TaskBaton injects the prompt into the chosen conversation, otherwise you copy it.
-3. Choose a **single handoff**, **keep revising until the review passes**, or a **fixed relay**. Review mode shows the final reviewer, acceptance criteria and review limit. Enter criteria or let the initiating Agent prepare them. The default limit is five reviews, and zero allows unlimited reviews. Approval completes the task. If the last allowed review requests changes, TaskBaton pauses before sending the next revision. Independent acceptance starts in a new conversation dedicated to reviewing this task. Later reviews can resume that conversation.
-4. Create the task. Explicitly allow any direction that is not enabled yet, since automatic sending requires a verified method for that Agent. The board names the current worker, role, round and phase. Later turns resume the exact bound conversation; if that conversation is missing, TaskBaton asks for another choice instead of falling back to the latest one.
+3. Choose a task type:
+   - **Single round (1 baton)**: the sender works first, then hands the task to the recipient. You can instead choose **Direct to the recipient (0 batons)**.
+   - **Fixed cycle**: you define the route; the count is the number of handoffs. A→B→A→B is **3 batons**, not "3 rounds".
+   - **Goal check**: a reviewer decides whether the goal is met; if not, work continues.
+   - **Development and review**: the recipient develops; the sender or a third Agent reviews and requests changes until approved.
+   Goal check and development/review can use any registered Agent as reviewer. The first review uses a dedicated conversation; later reviews resume it. The review limit defaults to five reviews; zero allows unlimited reviews.
+4. Create the task. Explicitly allow any direction that is not enabled yet, since automatic sending requires a verified method for that Agent. The board names the current worker, role, completed batons and phase. Later deliveries resume the exact bound conversation; if that conversation is missing, TaskBaton asks for another choice instead of falling back to the latest one.
 
-### Fixed relay with a set number of handoffs
+### Fixed cycle with a set number of batons
 
-Choose **Direct handoff to the recipient**, **Work then hand off**, **Test and modify once**, or **Test and modify twice**. Pick the first Agent for multi-step templates, edit the work for each step, and check the preview for the route and endpoint. A→B has 2 steps and **1 handoff**, A→B→A has 3 steps and **2 handoffs**, and A→B→A→B→A has 5 steps and **4 handoffs**. The relay ends when the final step completes.
+Choose **Direct to recipient (0 batons)**, **Sender works, then hands off (1 baton)**, **Develop, test, modify (2 batons)**, or **Two test-and-modify passes (4 batons)**. Pick the first Agent for multi-step templates, edit the work for each step, and check the preview for the route and endpoint. A→B has 2 steps and **1 baton**, A→B→A has 3 steps and **2 batons**, and A→B→A→B→A has 5 steps and **4 batons**. The cycle ends when the final step completes.
 
 For **Custom steps**, write one step per line, such as `agent=work`, `agent:test=check the work` or `agent:modify=apply the test report`. Each step receives its own duty and the previous handover note. A final modify step after a test is shown as **Modified without retest**.
 

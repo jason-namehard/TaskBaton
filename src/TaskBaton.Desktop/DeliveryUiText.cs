@@ -9,7 +9,7 @@ internal static class DeliveryUiText
         Add("New manual transfer task","新建手动传递任务","新增手動傳遞任務","手動転送タスクを作成","수동 전달 작업 만들기","Nueva tarea manual");
         Add("Automatic transfer","自动传递","自動傳遞","自動転送","자동 전달","Envío automático");
         Add("Manual transfer","手动传递","手動傳遞","手動転送","수동 전달","Envío manual");
-        Add("Transfer turn {0}","第 {0} 轮传递","第 {0} 輪傳遞","転送 {0} 回目","전달 {0}회차","Turno de transferencia {0}");
+        Add("Transfer {0}","第 {0} 次传递","第 {0} 次傳遞","転送 {0} 回目","전달 {0}회차","Turno de transferencia {0}");
         Add("Check Agent bridge","检查 Agent 桥接","檢查 Agent 橋接","Agent 接続を確認","Agent 브리지 확인","Revisar puente del Agent");
         Add("Recheck and restore bridge","重新检测并恢复桥接","重新檢測並恢復橋接","再確認して接続を復元","재검사 후 브리지 복구","Revisar y restaurar el puente");
         Add("Dismiss error","关闭错误提示","關閉錯誤提示","エラーを閉じる","오류 닫기","Cerrar error");

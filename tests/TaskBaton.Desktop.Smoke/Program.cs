@@ -642,6 +642,16 @@ internal static partial class Program
         });
         Check(automaticOptions.Result?.Collaboration is {GenerateCriteria:true,ReviewerFinal:true,MaxReviewRounds:0,AuthorId:"ui-source",IndependentAcceptance:true,ReviewerId:"ui-target"},
             "Acceptance supports generated criteria, an explicit unlimited budget, and a dedicated reviewer conversation");
+        var singlePlan=new CliHandoffDialog(window,station,"en");
+        await Show(singlePlan,dialog=>
+        {
+            Find<TextBox>(dialog,"CliTaskPrompt").Text="Sender-first single fixture.";
+            Press(dialog,"SendCliTask");return Task.CompletedTask;
+        });
+        Check(singlePlan.Result?.RelayPlan is {Steps.Length:2} plan
+            &&plan.Steps[0].AgentId=="ui-source"&&plan.Steps[1].AgentId=="ui-target"
+            &&RelayService.HandoffCount(plan.Steps.Length)==1,
+            "Sender-first single mode creates a two-step, one-baton plan");
         var manualOptions=new CliHandoffDialog(window,station,"en");
         await Show(manualOptions,dialog=>
         {
@@ -685,15 +695,15 @@ internal static partial class Program
             var start=Find<ComboBox>(dialog,"CliTaskRelayStart");
             var summary=Find<TextBlock>(dialog,"CliTaskRelaySummary");
             templates.SelectedIndex=2;
-            Check(summary.Text.Contains("Source → Target")&&summary.Text.Contains("2 steps · 1 handoff · Ends with Target"),
+            Check(summary.Text.Contains("Source → Target")&&summary.Text.Contains("1 baton · Ends with Target"),
                 "The two-step template previews one handoff and its endpoint");
             templates.SelectedIndex=3;
-            Check(summary.Text.Contains("Source → Target → Source")&&summary.Text.Contains("3 steps · 2 handoffs"),
+            Check(summary.Text.Contains("Source → Target → Source")&&summary.Text.Contains("2 batons · Ends with Source"),
                 "The one-test template previews three steps and two handoffs");
             templates.SelectedIndex=4;
             start.SelectedIndex=1;
             dialog.UpdateLayout();
-            Check(summary.Text.Contains("Target → Source → Target → Source → Target")&&summary.Text.Contains("5 steps · 4 handoffs"),
+            Check(summary.Text.Contains("Target → Source → Target → Source → Target")&&summary.Text.Contains("4 batons · Ends with Target"),
                 "The two-test template updates all five steps and its endpoint when the starting Agent changes");
             Find<TextBox>(dialog,"CliTaskRelayDuty4Step3").Text="Apply report fixes; leave the unrelated files.";
             Find<CheckBox>(dialog,"CliTaskNewSessionEachTurn").IsChecked=true;
@@ -710,9 +720,11 @@ internal static partial class Program
         {
             Check(Find<RadioButton>(dialog,"CliTaskNewSession").IsChecked==true,"Explicit CLI task entry offers a new target conversation by default");
             Check(!FindAll<TextBox>(dialog).Any(t=>t.Name=="FileHandoffReply"),"CLI work entry accepts instructions directly without a file or pasted Agent JSON");
-            Check(Find<RadioButton>(dialog,"CliTaskSingle").IsChecked==true&&FindAll<RadioButton>(dialog).Any(r=>r.Name=="CliTaskLoop")
+            Check(Find<RadioButton>(dialog,"CliTaskSingle").IsChecked==true&&Find<RadioButton>(dialog,"CliTaskSingleSenderFirst").IsChecked==true
+                &&FindAll<RadioButton>(dialog).Any(r=>r.Name=="CliTaskLoop")&&FindAll<RadioButton>(dialog).Any(r=>r.Name=="CliTaskGoal")
                 &&FindAll<RadioButton>(dialog).Any(r=>r.Name=="CliTaskRelay")&&Find<RadioButton>(dialog,"CliTaskRelay").IsChecked==false,
-                "CLI task offers a single handoff, a review loop or a fixed relay, with the single handoff selected by default");
+                "CLI task offers single, fixed cycle, goal check and development/review, with sender-first single selected by default");
+            Find<RadioButton>(dialog,"CliTaskSingleDirect").IsChecked=true;
             string CardText()=>string.Join(" ",FindAll<TextBlock>(Find<Border>(dialog,"CliTaskBridgeCard")).Select(t=>t.Text));
             Check(CardText().Contains("Target",StringComparison.Ordinal)&&CardText().Contains("CLI bridge, not yet verified",StringComparison.Ordinal),"Choosing a recipient explains which bridge carries its turns: "+CardText());
             var recipientChoice=Find<ComboBox>(dialog,"CliTaskTo");recipientChoice.SelectedValue="ui-source";

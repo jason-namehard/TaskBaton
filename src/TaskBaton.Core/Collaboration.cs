@@ -76,7 +76,7 @@ public sealed partial class RelayService
         if (collaboration.ReviewerFinal && !collaboration.GenerateCriteria && string.IsNullOrWhiteSpace(collaboration.Criteria))
             throw new RelayException("collaboration_criteria_required", "请填写验收标准，或选择由发起方 Agent 拟定。");
         if (collaboration.MaxReviewRounds is < 0 or > MaxReviewRounds)
-            throw new RelayException("collaboration_rounds", $"验收轮数为 0–{MaxReviewRounds}，0 表示不设上限。");
+            throw new RelayException("collaboration_rounds", $"验收次数为 0–{MaxReviewRounds}，0 表示不设上限。");
     }
 
     public TaskView ConfigureFileHandoff(string taskId, FileHandoffOptions options) => store.Write(s =>
@@ -138,7 +138,7 @@ public sealed partial class RelayService
         if (task.State != TaskState.Paused || task.PauseReason is null || task.PausedFrom is null)
             throw new RelayException("handoff_not_paused", "只有已暂停的交接可以继续。", 5);
         if (extraRounds is < 0 or > MaxReviewRounds)
-            throw new RelayException("handoff_extra_rounds", $"追加轮数为 0–{MaxReviewRounds}。");
+            throw new RelayException("handoff_extra_rounds", $"追加验收次数为 0–{MaxReviewRounds}。");
         var reason = task.PauseReason;
         switch (reason)
         {
@@ -350,7 +350,7 @@ public sealed partial class RelayService
                 AdvanceFileHandoff(s, task, c.ReviewerId, receipt.NextAction ?? "请按验收标准检查作者的最新提交。");
                 EnsureIndependentReviewSession(s, task, c);
                 if (c.MaxReviewRounds > 0 && c.ReviewRound > c.MaxReviewRounds)
-                    PauseFileHandoff(s, task, "round_limit", $"已用完 {c.MaxReviewRounds} 轮验收，最新提交尚未复验。请决定追加轮数继续、取消或人工标记完成。", TaskState.AwaitingReply);
+                    PauseFileHandoff(s, task, "round_limit", $"已用完 {c.MaxReviewRounds} 次验收，最新提交尚未复验。请决定追加验收次数继续、取消或人工标记完成。", TaskState.AwaitingReply);
                 else if (unchanged)
                     PauseFileHandoff(s, task, "no_progress", "作者本轮提交的文件与上一版完全相同，自动传递已暂停。请确认是否仍交给验收者复验。", TaskState.AwaitingReply);
                 break;
@@ -368,7 +368,7 @@ public sealed partial class RelayService
                 if (notes is null && c.SubmissionPath is not null) task.ManualCurrentFile = c.SubmissionPath;
                 AdvanceFileHandoff(s, task, author, receipt.NextAction ?? "请逐条处理 open_items 中的问题后重新提交。");
                 if (c.ReviewerFinal && c.MaxReviewRounds > 0 && c.ReviewRound >= c.MaxReviewRounds)
-                    PauseFileHandoff(s, task, "round_limit", $"已完成 {c.MaxReviewRounds} 轮验收，仍有未解决问题。请决定追加轮数、取消或人工标记完成。", TaskState.AwaitingReply);
+                    PauseFileHandoff(s, task, "round_limit", $"已完成 {c.MaxReviewRounds} 次验收，仍有未解决问题。请决定追加验收次数、取消或人工标记完成。", TaskState.AwaitingReply);
                 else if (repeated)
                     PauseFileHandoff(s, task, "no_progress", "验收者提出的问题与上一轮完全相同，说明上次修改未解决。自动传递已暂停，请判断是否继续。", TaskState.AwaitingReply);
                 break;

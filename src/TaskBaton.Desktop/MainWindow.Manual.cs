@@ -168,13 +168,13 @@ public partial class MainWindow
                 T("Direct to {0} · Ends after this step"),AgentName(onlyStep.AgentId))});
         else if(task.RelaySteps is {} relaySteps)steps.Children.Add(new TextBlock{TextWrapping=TextWrapping.Wrap,Text=progress.Finished
             ?T(task.State.ToString())
-            :string.Format(CultureInfo.CurrentUICulture,T("Step {0} of {1} · {2} handoffs in this relay"),task.ManualTurn+1,relaySteps.Length,
-                RelayService.HandoffCount(relaySteps.Length))});
+            :string.Format(CultureInfo.CurrentUICulture,T("Step {0} · {1}/{2} batons completed"),task.ManualTurn+1,
+                task.ManualTurn,RelayService.HandoffCount(relaySteps.Length))});
         else steps.Children.Add(new TextBlock{TextWrapping=TextWrapping.Wrap,Text=progress.Finished?T(task.State.ToString()):progress.MaxTurns is null
-            ?string.Format(CultureInfo.CurrentUICulture,T("Transfer turn {0}"),task.ManualTurn+1)
-            :string.Format(CultureInfo.CurrentUICulture,T("Turn {0} of at most {1}"),task.ManualTurn+1,progress.MaxTurns)});
+            ?string.Format(CultureInfo.CurrentUICulture,T("Transfer {0}"),task.ManualTurn+1)
+            :string.Format(CultureInfo.CurrentUICulture,T("Transfer {0} of at most {1}"),task.ManualTurn+1,progress.MaxTurns)});
         if(task.RelaySteps is {} relay)
-            steps.Children.Add(Muted(T("Relay steps")+": "+string.Join(" → ",relay.Select(step=>AgentName(step.AgentId)+(step.Role==RelayStepRole.Work?"":" ["+T(step.Role.ToString())+"]")))
+            steps.Children.Add(Muted(T("Cycle route")+": "+string.Join(" → ",relay.Select(step=>AgentName(step.AgentId)+(step.Role==RelayStepRole.Work?"":" ["+T(step.Role.ToString())+"]")))
                 +(progress.Finished ? "" : " · "+T("Current step")+" "+(task.ManualTurn+1)+"/"+relay.Length),12.5,new(0,8,0,0)));
         if(task.HandoffPlan is {} plan)steps.Children.Add(Muted(T("Planned steps")+": "+string.Join(" → ",plan.Select(AgentName))+" · "+T("Current step")+" "+(task.ManualTurn+1)+"/"+plan.Length,12.5,new(0,8,0,0)));
         if(task.CompletionNote=="modified_not_retested")
