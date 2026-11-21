@@ -66,6 +66,8 @@ MCP：mcp\taskbaton-mcp.exe（兼容 mcp\relay-mcp.exe）
 "@
 [IO.File]::WriteAllText((Join-Path $out '便携版说明.txt'), $readme, (New-Object Text.UTF8Encoding($true)))
 
+# Optional Authenticode signing (2026-11-21, ZCode): no-ops unless TASKBATON_SIGN_PFX is set.
+& (Join-Path $PSScriptRoot 'sign-output.ps1') -OutputDirectory $out
 Write-Output $out
 if ($Zip) {
     $zipPath = $out + '.zip'
