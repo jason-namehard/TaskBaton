@@ -48,8 +48,9 @@ public sealed class FileHandoffDialog : Window
                 ?draft with {Message=work.Text.Trim()}:draft;
             DialogResult=true;
         }
-        ui.Button(ui.Body,"Parse and create handoff","ParseFileHandoff",()=>
+        var parseButton=ui.Button(ui.Actions,"Parse and create handoff","ParseFileHandoff",()=>
         {Accept(ManualTransfers.Parse(reply.Text,agents),true);},true);
+        parseButton.Margin=new(0,0,8,0);
 
         var manual=new StackPanel{Margin=new(10)};
         var expander=new Expander{Header=ui.T("Or select an existing file"),Content=manual,Margin=new(0,16,0,8)};ui.Body.Children.Add(expander);

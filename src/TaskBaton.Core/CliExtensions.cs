@@ -76,10 +76,34 @@ public static class CliRecipes
             var launch = command with { Arguments = [.. arguments] };
             if (ZcodeArgument(launch, "--surface") != "desktop") return launch;
             var environment = launch.Environment is null ? new Dictionary<string, string>() : new(launch.Environment);
+            // zcode.cjs is an Electron entry point. Without this, the CLI can exit 0 after printing
+            // Electron startup logs instead of running the agent protocol.
+            environment["ELECTRON_RUN_AS_NODE"] = "1";
             environment["ZCODE_GEN_UI_OUTPUT_ROOT"] = ZcodeVisualizationsDirectory(launch, zcodeUserDirectory);
+            if (ZcodeDesktopDataDirectory(zcodeUserDirectory) is { } data)
+            {
+                var provider = Path.Combine(data, "provider_config.json");
+                if (File.Exists(provider) && !environment.ContainsKey("ZCODE_PERSONAL_PROVIDER_CONFIG_FILE"))
+                    environment["ZCODE_PERSONAL_PROVIDER_CONFIG_FILE"] = provider;
+            }
+            if (ZcodeBuiltinProvider(launch) is { } builtin && !environment.ContainsKey("ZCODE_BUILTIN_PROVIDER_CONFIG_FILE"))
+                environment["ZCODE_BUILTIN_PROVIDER_CONFIG_FILE"] = builtin;
             return launch with { Environment = environment };
         }
         return recipe with { Create = Ensure(recipe.Create), Resume = recipe.Resume is null ? null : Ensure(recipe.Resume) };
+    }
+
+    private static string? ZcodeBuiltinProvider(CliCommand command)
+    {
+        foreach (var value in new[] { command.Executable }.Concat(command.Arguments))
+        {
+            if (!Path.IsPathFullyQualified(value) || !Path.GetFileName(value).Equals("zcode.cjs", StringComparison.OrdinalIgnoreCase)) continue;
+            var resources = Path.GetDirectoryName(Path.GetDirectoryName(value));
+            if (resources is null) continue;
+            var candidate = Path.Combine(resources, "config", "provider", "zcode-builtin.json");
+            if (File.Exists(candidate)) return candidate;
+        }
+        return null;
     }
 
     public static string? ZcodeArgument(CliCommand command, string name)

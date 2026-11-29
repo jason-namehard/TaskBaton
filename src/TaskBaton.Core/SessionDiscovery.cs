@@ -29,13 +29,30 @@ public sealed partial class RelayService
         var root = provider switch
         {
             "zcode" => EnvironmentPath("ZCODE_HOME") ?? Path.Combine(user, ".zcode"),
-            "hermes" => EnvironmentPath("HERMES_HOME") ?? Path.Combine(user, ".hermes"),
+            "hermes" => HermesRoot(EnvironmentPath("HERMES_HOME"), recipe, user),
             "workbuddy" => EnvironmentPath("WORKBUDDY_CONFIG_DIR") ?? EnvironmentPath("CODEBUDDY_CONFIG_DIR") ?? Path.Combine(user, ".workbuddy"),
             // DSH's CLI data root varies with its desktop installation; require its explicit environment or a configured source.
             "dsh" => EnvironmentPath("DSH_HOME"),
             _ => throw new ArgumentOutOfRangeException(nameof(provider))
         };
         return root is null ? null : new(provider, Path.GetFullPath(root));
+    }
+
+    /// <summary>Hermes keeps its state.db beside the CLI install; ~/.hermes is only a fallback.</summary>
+    private static string HermesRoot(string? configured, CliRecipe? recipe, string user)
+    {
+        var candidates = new List<string>();
+        if (!string.IsNullOrWhiteSpace(configured)) candidates.Add(configured);
+        foreach (var value in new[] { recipe?.Create.Executable }.Concat(recipe?.Create.Arguments ?? []))
+        {
+            if (string.IsNullOrWhiteSpace(value) || !Path.IsPathFullyQualified(value)) continue;
+            var directory = Directory.Exists(value) ? value : Path.GetDirectoryName(value);
+            for (var depth = 0; depth < 4 && directory is not null; depth++, directory = Path.GetDirectoryName(directory))
+                if (File.Exists(Path.Combine(directory, "state.db"))) candidates.Add(directory);
+        }
+        candidates.Add(Path.Combine(user, ".hermes"));
+        return candidates.FirstOrDefault(path => File.Exists(Path.Combine(path, "state.db")))
+            ?? (string.IsNullOrWhiteSpace(configured) ? Path.Combine(user, ".hermes") : configured!);
     }
 
     public SessionDiscoverySource ConfigureSessionDiscovery(string agentId, string provider, string storageRoot)

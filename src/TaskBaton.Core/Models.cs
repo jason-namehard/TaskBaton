@@ -56,6 +56,8 @@ public sealed class TaskRecord
     public required string RequesterId { get; set; }
     public required string RecipientId { get; set; }
     public required string AttemptId { get; set; }
+    /// <summary>User-visible title. Generated from the request when the task is created; unique within the same route.</summary>
+    public string? Title { get; set; }
     public required string AdapterId { get; set; }
     public required string Mode { get; set; }
     public required string RequestPath { get; set; }

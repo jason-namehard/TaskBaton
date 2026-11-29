@@ -254,7 +254,7 @@ public sealed class CliProbeDialog : Window
         {
             var status=sync.Status switch
             {
-                "synced"=>"The sidebar index was synced for this probe. Bring Zcode to the foreground to refresh the sidebar.",
+                "synced"=>"The sidebar index was updated for this probe. This does not prove the desktop sidebar will list it; refresh or reopen Zcode, and leave visibility unchecked if it still does not appear.",
                 "disabled"=>"Sidebar sync was off for this probe. The session may not appear in Zcode's sidebar.",
                 "skipped"=>"The sidebar index was not updated for this probe. The session may already be managed by Zcode or may not be eligible for sync.",
                 "failed"=>"Sidebar sync failed for this probe. The CLI call result is unchanged.",

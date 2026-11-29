@@ -131,6 +131,8 @@ public sealed partial class RelayService
         foreach (var (name, command) in new[] { ("create", recipe.Create), ("resume", CliRecipes.ResumeCommand(recipe)) })
         {
             if (command is null) continue;
+            if (!string.Equals(command.Environment?.GetValueOrDefault("ELECTRON_RUN_AS_NODE"), "1", StringComparison.Ordinal))
+                yield return new($"host.zcode.node-mode.{name}", "fail", "调用方案没有设置 ELECTRON_RUN_AS_NODE=1。zcode.cjs 是 Electron 入口；缺少它时进程可能退出码 0、只打印 Electron 启动日志而不返回 JSON。请重新导入调用方案或手动补上该环境变量。");
             if (desktopWorkflow is not null && CliRecipes.ZcodeArgument(command, "--workflow-mode") != desktopWorkflow)
                 yield return new($"host.parity.workflow.{name}", "warn", $"桌面的动态工作流设置是 {desktopWorkflow}，命令行没有按它启动：两边的技能列表不同，续接桌面会话时缓存会整段失效。" + Reimport);
             var genUi = CliRecipes.ZcodeVisualizationsDirectory(command, ZcodeUserDirectory);

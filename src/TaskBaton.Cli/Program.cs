@@ -401,6 +401,8 @@ public static class RelayCli
                 });
         }
         Sync(task, "cancel", "停止 Relay 等待和后续投递，不终止宿主", ["task!", "reason!"], (s, v) => s.Cancel(v.Get("task"), v.Get("reason")));
+        Add(task, "rename", "设置用户可见的任务标题；同一路线不能重名", ["task!", "title!"],
+            (s, v) => Task.FromResult<object>(s.RenameTask(v.Get("task"), v.Get("title"))));
         Add(task, "retry", "明确批准后创建新执行尝试；可能重复副作用", ["task!", "reason!", "approve?"],
             async (s, v) => await s.RetryAsync(v.Get("task"), v.Get("reason"), v.Flag("approve"), v.CancellationToken));
         Sync(task, "evidence", "只读显示运输凭据", ["task!"], (s, v) => (object?)s.DeliveryEvidence(v.Get("task")) ?? new { message = "无运输 outbox；可能为手工模式。" });

@@ -61,10 +61,10 @@ internal static class ProbeVisibilityUiText
             "Relay は各ターンの後、対象の Zcode CLI 会話をサイドバー索引に同期します。Zcode を前面にするとサイドバーが更新されます。同期がオフまたは失敗した場合は、必要に応じて作業を保存し、Zcode を完全に終了して再起動してください。会話に古い内容が表示される場合は、別の会話に切り替えてから開き直してください。表示更新のために有料テストを繰り返さないでください。",
             "Relay는 각 턴 후 대상 Zcode CLI 대화를 사이드바 인덱스에 동기화합니다. Zcode를 앞으로 가져오면 사이드바가 새로 고쳐집니다. 동기화가 꺼져 있거나 실패하면 필요에 따라 작업을 저장하고 Zcode를 완전히 종료한 후 다시 시작하세요. 대화에 이전 내용이 표시되면 다른 대화로 전환한 후 다시 여세요. 화면을 갱신하려고 유료 프로브를 반복하지 마세요.",
             "Relay sincroniza las conversaciones CLI aptas de Zcode con el índice lateral después de cada turno. Pon Zcode en primer plano para actualizar la barra lateral. Si la sincronización está desactivada o falla, guarda tu trabajo y cierra Zcode por completo antes de reiniciarlo si hace falta. Si una conversación muestra contenido antiguo, cambia de conversación y vuelve a abrirla. No repitas una prueba de pago solo para actualizar la vista.");
-        Add("The sidebar index was synced for this probe. Bring Zcode to the foreground to refresh the sidebar.",
-            "此探针的侧栏索引已同步。切到 Zcode 前台可刷新侧栏。", "此探針的側欄索引已同步。切到 Zcode 前景可重新整理側欄。",
-            "このテストのサイドバー索引を同期しました。Zcode を前面にするとサイドバーが更新されます。", "이 프로브의 사이드바 인덱스가 동기화되었습니다. Zcode를 앞으로 가져오면 사이드바가 새로 고쳐집니다.",
-            "El índice lateral se sincronizó para esta prueba. Pon Zcode en primer plano para actualizar la barra lateral.");
+        Add("The sidebar index was updated for this probe. This does not prove the desktop sidebar will list it; refresh or reopen Zcode, and leave visibility unchecked if it still does not appear.",
+            "此探针的侧栏索引已更新，但这不代表桌面侧栏一定会显示它；请刷新或重开 Zcode，若仍未出现就不要勾选可见性。", "此探針的側欄索引已更新，但這不代表桌面側欄一定會顯示它；請重新整理或重開 Zcode，若仍未出現就不要勾選可見性。",
+            "このテストのサイドバー索引を更新しましたが、デスクトップに必ず表示される証明ではありません。Zcode を更新または再起動し、表示されない場合は可視性を確認しないでください。", "이 프로브의 사이드바 인덱스는 갱신되었지만 데스크톱 사이드바에 반드시 표시된다는 뜻은 아닙니다. Zcode를 새로 고치거나 다시 연 뒤, 그래도 보이지 않으면 표시 확인을 선택하지 마세요.",
+            "El índice lateral se actualizó para esta prueba, pero eso no garantiza que la barra lateral lo muestre. Actualiza o reabre Zcode; si no aparece, no marques la visibilidad.");
         Add("Sidebar sync was off for this probe. The session may not appear in Zcode's sidebar.",
             "此探针运行时侧栏同步已关闭，会话可能不会显示在 Zcode 侧栏中。", "此探針執行時側欄同步已關閉，會話可能不會顯示在 Zcode 側欄中。",
             "このテストではサイドバー同期がオフでした。会話が Zcode のサイドバーに表示されない場合があります。", "이 프로브에서는 사이드바 동기화가 꺼져 있었습니다. 대화가 Zcode 사이드바에 표시되지 않을 수 있습니다.",

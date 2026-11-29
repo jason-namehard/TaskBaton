@@ -51,7 +51,7 @@ public sealed partial class RelayService
         try
         {
             File.WriteAllText(source,string.IsNullOrWhiteSpace(request.Prompt)?"请查看附带的图片。":request.Prompt,new UTF8Encoding(false));
-            created=CreateFileHandoff(new(request.From,request.To,source,"请执行工作要求文件中的任务，并按任务上下文写回执。"),null,true,request.Images);
+            created=CreateFileHandoff(new(request.From,request.To,source,"请执行工作要求文件中的任务，并按任务上下文写回执。"),null,true,request.Images,request.Prompt);
         }
         finally{File.Delete(source);}
         var taskId=created.Task.TaskId;

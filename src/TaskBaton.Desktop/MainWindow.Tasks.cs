@@ -32,7 +32,7 @@ public partial class MainWindow
         layout.Children.Add(list);
         var tools = new DockPanel { Margin = new(0, 0, 0, 10) };
         DockPanel.SetDock(tools, Dock.Top); list.Children.Add(tools);
-        var search = SearchBox("TaskSearch", "Search Agents, tasks or conversation IDs");
+        var search = SearchBox("TaskSearch", "Search titles, Agents, tasks or conversation IDs");
         tools.Children.Add(search.Host);
 
         var chips = new WrapPanel { Margin = new(0, 0, 0, 10) };
@@ -154,6 +154,7 @@ public partial class MainWindow
     private string TaskTitle(TaskRecord task)
     {
         var sample = demo && demoSampleIds.Contains(task.TaskId);
+        if (!sample && !string.IsNullOrWhiteSpace(task.Title)) return task.Title;
         if (!sample && taskTitles.TryGetValue(task.TaskId, out var cached)) return cached;
         // The managed copy outlives the original source file, which may be a deleted draft.
         var path = File.Exists(task.RequestPath) || task.ManualSourceFile is null ? task.RequestPath : task.ManualSourceFile;
@@ -251,7 +252,16 @@ public partial class MainWindow
         var left = new StackPanel();
         var (from, to) = CurrentRoute(task);
         left.Children.Add(RouteLine(from, to, 24, 16));
-        left.Children.Add(Muted(row.Title, 12.5, new(0, 6, 0, 0)));
+        var titleRow = new WrapPanel { Margin = new(0, 6, 0, 0) };
+        titleRow.Children.Add(Muted(row.Title, 13.5, new(0, 0, 0, 0)));
+        var rename = Styled(Add(titleRow, "Rename task", () =>
+        {
+            var dialog = new TaskTitleDialog(this, service, task.TaskId, TaskTitle(task), preferences.Language);
+            if (dialog.ShowDialog() == true) taskTitles.Remove(task.TaskId);
+            return Task.CompletedTask;
+        }), "GhostButtonStyle", "Edit");
+        rename.Margin = new(8, 0, 0, 0);
+        left.Children.Add(titleRow);
         head.Children.Add(left);
         var pill = Pill(row.State, row.Tone); pill.Margin = new(12, 2, 0, 0); pill.VerticalAlignment = VerticalAlignment.Top; pill.MaxWidth = 140;
         Grid.SetColumn(pill, 1); head.Children.Add(pill);

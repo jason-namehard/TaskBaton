@@ -54,15 +54,16 @@ public partial class MainWindow : Window
         PageHelp.Content = Icons.Create("Help", size: 16);
         VersionLabel.Text = "v" + RelayVersion.Current;
         // The theme draws the title area; these are the window's own caption buttons.
-        CaptionButtons.Children.Add(ThemedChrome.CaptionButton("Minimize", "Minimize", () => SystemCommands.MinimizeWindow(this)));
-        var maximize = ThemedChrome.CaptionButton("Maximize", "Maximize", () => { if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this); else SystemCommands.MaximizeWindow(this); });
+        CaptionButtons.Children.Add(ThemedChrome.CaptionButton("Minimize", T("Minimize"), () => SystemCommands.MinimizeWindow(this)));
+        var maximize = ThemedChrome.CaptionButton("Maximize", T("Maximize"), () => { if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this); else SystemCommands.MaximizeWindow(this); });
         CaptionButtons.Children.Add(maximize);
-        CaptionButtons.Children.Add(ThemedChrome.CaptionButton("Close", "Close", () => SystemCommands.CloseWindow(this), close: true));
+        CaptionButtons.Children.Add(ThemedChrome.CaptionButton("Close", T("Close"), () => SystemCommands.CloseWindow(this), close: true));
         StateChanged += (_, _) =>
         {
             // A maximized window extends past the screen by its resize border; keep the content on screen.
             Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
-            maximize.Content = ((Button)ThemedChrome.CaptionButton(WindowState == WindowState.Maximized ? "Restore" : "Maximize", "Maximize", () => { })).Content;
+            maximize.Content = ((Button)ThemedChrome.CaptionButton(WindowState == WindowState.Maximized ? "Restore" : "Maximize", T(WindowState == WindowState.Maximized ? "Restore" : "Maximize"), () => { })).Content;
+            AutomationProperties.SetName(maximize, T(WindowState == WindowState.Maximized ? "Restore" : "Maximize"));
         };
         if (demo)
         {

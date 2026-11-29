@@ -24,7 +24,11 @@ internal static class RedesignUiText
         Add("New task", "新建任务", "新增任務", "新しいタスク", "새 작업", "Nueva tarea");
         Add("Relay delivers each turn through the Agent bridge", "Relay 通过 Agent 桥接自动发送每一轮", "Relay 透過 Agent 橋接自動傳送每一輪", "Relay が Agent ブリッジ経由で各ターンを届けます", "Relay가 Agent 브리지로 각 차례를 전달합니다", "Relay entrega cada turno por el puente del Agente");
         Add("You copy the prompt into the Agent yourself", "你自己把提示词复制给 Agent", "你自行把提示詞複製給 Agent", "プロンプトを自分で Agent に貼り付けます", "프롬프트를 직접 Agent에 붙여 넣습니다", "Copias tú el prompt en el Agente");
-        Add("Search Agents, tasks or conversation IDs", "搜索 Agent、任务或会话 ID", "搜尋 Agent、任務或對話 ID", "Agent、タスク、会話 ID を検索", "Agent, 작업, 대화 ID 검색", "Buscar Agentes, tareas o ID de conversación");
+        Add("Demo mode does not write or modify instruction files. Use normal mode to install handoff rules.", "演示模式不会写入或修改指令文件；请用正式模式安装交接规则。", "示範模式不會寫入或修改指令檔；請用正式模式安裝交接規則。", "デモモードでは指示ファイルを変更しません。通常モードで規則をインストールしてください。", "데모 모드에서는 지침 파일을 쓰거나 수정하지 않습니다. 일반 모드에서 규칙을 설치하세요.", "El modo demo no escribe ni modifica archivos de instrucciones. Usa el modo normal para instalar reglas.");
+        Add("Minimize", "最小化", "最小化", "最小化", "최소화", "Minimizar");
+        Add("Maximize", "最大化", "最大化", "最大化", "최대화", "Maximizar");
+        Add("Restore", "还原", "還原", "元に戻す", "복원", "Restaurar");
+        Add("Search titles, Agents, tasks or conversation IDs", "搜索标题、Agent、任务或会话 ID", "搜尋標題、Agent、任務或對話 ID", "タスク名、Agent、タスク、会話 ID を検索", "제목, Agent, 작업, 대화 ID 검색", "Buscar títulos, agentes, tareas o ID de conversación");
         Add("Select tasks", "选择", "選取", "選択", "선택", "Seleccionar");
         Add("Done", "完成", "完成", "完了", "완료", "Listo");
         Add("All", "全部", "全部", "すべて", "전체", "Todas");

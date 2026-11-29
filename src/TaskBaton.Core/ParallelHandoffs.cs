@@ -161,6 +161,7 @@ public sealed partial class RelayService
         AddArtifact(s, artifact);
         task.RequestPath = task.ManualCurrentFile = artifact.Path;
         task.ResultPath = TurnReplyPath(task);
+        UniqueInitialTitle(s, task, title);
         InsertFileHandoff(s, task);
         return new(task.TaskId, task.AttemptId, to, instructions);
     }

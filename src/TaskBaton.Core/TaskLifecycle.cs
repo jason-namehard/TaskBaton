@@ -44,6 +44,7 @@ public sealed partial class RelayService
             };
             var artifact = workspace.Publish(value, "request", request.Content, now, settings.ArtifactTtlDays);
             value.RequestPath = artifact.Path;
+            UniqueInitialTitle(s, value, request.Content);
             s.Execute("INSERT INTO tasks VALUES($id,$from,$key,$input,$json)", ("$id", taskId),
                 ("$from", request.From), ("$key", request.IdempotencyKey), ("$input", input), ("$json", RelayJson.Write(value)));
             if (request.OriginSession is not null) RegisterOriginSession(s, value, request.OriginSession);

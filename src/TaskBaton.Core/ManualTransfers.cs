@@ -353,7 +353,8 @@ public sealed partial class RelayService
     public TaskView CreateFileHandoff(ManualTransferDraft draft, OriginSession? origin = null, bool reuseExisting = true)
         => CreateFileHandoff(draft, origin, reuseExisting, null);
 
-    private TaskView CreateFileHandoff(ManualTransferDraft draft, OriginSession? origin, bool reuseExisting, ImageInput[]? images)
+    internal TaskView CreateFileHandoff(ManualTransferDraft draft, OriginSession? origin, bool reuseExisting,
+        ImageInput[]? images, string? titleSeed = null)
     {
         if (origin is not null) RequireOriginContext(origin);
         var normalized = ManualTransfers.Parse(RelayJson.Write(draft), Agents());
@@ -386,6 +387,7 @@ public sealed partial class RelayService
                 task.RequestPath = artifact.Path; task.ManualCurrentFile = artifact.Path;
                 if (images is { Length: > 0 }) task.Images = KeepTaskImages(s, task, images, now, settings.ArtifactTtlDays);
                 task.ResultPath = Path.Combine(workspace.AttemptDirectory(task.TaskId, task.AttemptId), "reply.md");
+                UniqueInitialTitle(s, task, titleSeed ?? normalized.Message);
                 InsertFileHandoff(s, task, origin);
                 return ManualView(task);
             }

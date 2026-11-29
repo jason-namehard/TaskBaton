@@ -263,6 +263,11 @@ public partial class MainWindow
             ShowInfo(T("Deployment prompt copied. Paste it into this Agent's conversation. The Agent must confirm its own instruction file and get your approval before installing; Relay shows the rule as pending until the installation is recorded."));
             return;
         }
+        if (demo)
+        {
+            ShowInfo(T("Demo mode does not write or modify instruction files. Use normal mode to install handoff rules."));
+            return;
+        }
         var picker=new OpenFileDialog{Title=T("Choose the Agent instruction file"),Filter="Agent instructions|*.md|All files|*.*",FileName="AGENTS.md",CheckFileExists=false};
         if(picker.ShowDialog(this)!=true){reviewCancelled=true;return;}
         var preview=service.PreviewGuidance(id,picker.FileName);

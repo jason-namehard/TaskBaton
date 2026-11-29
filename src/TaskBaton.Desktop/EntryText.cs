@@ -4,7 +4,10 @@ public static class EntryText
 {
     private static readonly Dictionary<string, string[]> Text = new(StringComparer.Ordinal)
     {
-        ["Add Agent"] = ["添加 Agent", "新增 Agent", "Agent を追加", "Agent 추가", "Añadir agente"],
+        ["Add Agent"] = ["添加 Agent", "新增 Agent", "Agent を追加", "Agent 추가", "Añadir agente"],        ["Rename task"] = ["重命名任务", "重新命名任務", "タスク名を変更", "작업 이름 변경", "Renombrar tarea"],
+        ["Task title"] = ["任务标题", "任務標題", "タスク名", "작업 제목", "Título de la tarea"],        ["Titles are unique for the same sender → recipient route; another route may reuse the same title."] = ["同一“发送方 → 接收方”路线下标题不能重复；不同路线可以重名。", "同一「發送方 → 接收方」路線下標題不能重複；不同路線可以重名。", "同じ「送信元 → 送信先」の経路では名前を重複できません。別経路なら再利用できます。", "같은 발신자 → 수신자 경로에서는 제목이 중복될 수 없습니다. 다른 경로는 재사용할 수 있습니다.", "El título es único para la misma ruta emisor → receptor; otra ruta puede reutilizarlo."],
+        ["Save title"] = ["保存标题", "儲存標題", "名前を保存", "제목 저장", "Guardar título"],
+        ["Task title cannot be empty."] = ["任务标题不能为空。", "任務標題不能為空。", "タスク名を入力してください。", "작업 제목을 입력하세요.", "El título no puede estar vacío."],
         ["Edit Agent"] = ["编辑 Agent", "編輯 Agent", "Agent を編集", "Agent 편집", "Editar agente"],
         ["Agent name"] = ["Agent 名称", "Agent 名稱", "Agent 名", "Agent 이름", "Nombre del agente"],
         ["Choose any name. Roles are defined by you."] = ["名称由你决定，软件不设定 Agent 的角色。", "名稱由你決定，軟體不設定 Agent 的角色。", "名前と役割はユーザーが自由に決められます。", "이름과 역할은 사용자가 직접 정합니다.", "Tú eliges el nombre y el rol del agente."],

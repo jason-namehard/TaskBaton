@@ -856,7 +856,7 @@ internal static partial class Program
 
         var cases=new[]
         {
-            ("synced","The sidebar index was synced for this probe.", (bool?)false),
+            ("synced","The sidebar index was updated for this probe.", (bool?)false),
             ("disabled","Sidebar sync was off for this probe.", null),
             ("skipped","The sidebar index was not updated for this probe.", null),
             ("failed","Sidebar sync failed for this probe.", null)
@@ -882,7 +882,7 @@ internal static partial class Program
             "Relay syncs eligible CLI conversations to Zcode's sidebar index after each turn. Bring Zcode to the foreground to refresh the sidebar.",
             "Only needed when you are already watching Zcode. It interrupts whatever window you are using.",
             "Relay syncs eligible Zcode CLI conversations to the sidebar index after each turn. Bring Zcode to the foreground to refresh the sidebar. If syncing is off or fails, save your work and fully quit and restart Zcode if needed. If a conversation shows old content, switch conversations and reopen it. Do not repeat a paid probe just to refresh the view.",
-            "The sidebar index was synced for this probe. Bring Zcode to the foreground to refresh the sidebar.",
+            "The sidebar index was updated for this probe. This does not prove the desktop sidebar will list it; refresh or reopen Zcode, and leave visibility unchecked if it still does not appear.",
             "Sidebar sync was off for this probe. The session may not appear in Zcode's sidebar.",
             "The sidebar index was not updated for this probe. The session may already be managed by Zcode or may not be eligible for sync.",
             "Sidebar sync failed for this probe. The CLI call result is unchanged.",

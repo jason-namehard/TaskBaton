@@ -64,7 +64,19 @@ public sealed partial class RelayService
         void AddLegacy(CliProbe? probe)
         {
             if (probe is null || probe.SessionCleaned || string.IsNullOrWhiteSpace(probe.SessionId)) return;
-            if (recorded.Any(artifact => artifact.ProbeId == probe.ProbeId)) return;
+            // A successful current probe can have the same ProbeId as its artifact but a SessionId
+            // that was learned only when the host returned; refresh that candidate instead of hiding it.
+            var index = candidates.FindIndex(candidate => candidate.ProbeId == probe.ProbeId);
+            if (index >= 0)
+            {
+                if (candidates[index].SessionId is null)
+                    candidates[index] = candidates[index] with
+                    {
+                        SessionId = probe.SessionId, Completed = true,
+                        OwnershipWarning = candidates[index].OwnershipWarning ?? "探针会话 ID 来自当前探针记录。"
+                    };
+                return;
+            }
             candidates.Add(new(probe.ProbeId, probe.Operation, probe.SessionId, true, false,
                 "旧探针没有新建前的会话记录，无法确认归属，已保留。", true));
         }
