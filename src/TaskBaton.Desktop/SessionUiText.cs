@@ -16,6 +16,14 @@ internal static class SessionUiText
         Add("Last active","最后活跃","最後活動","最終更新","최근 활동","Última actividad");
         Add("Model","模型","模型","モデル","모델","Modelo");
         Add("Visibility","桌面可见性","桌面可見性","表示状態","표시 상태","Visibilidad");
+        Add("Indexed","已收录","已收錄","登録済み","색인됨","Indexada");
+        Add("Not indexed","未收录","未收錄","未登録","색인 안 됨","Sin indexar");
+        Add("An index entry does not confirm sidebar visibility. Check the host, then refresh here without sending again.",
+            "索引已收录的会话仍可能未显示在侧栏。请先在宿主中查看，再回到这里刷新，无需重发。",
+            "索引已收錄的會話仍可能未顯示在側欄。請先在宿主中查看，再回到這裡重新整理，無需重送。",
+            "登録済みでもサイドバーに表示されない場合があります。再送せずにホストを確認し、ここで更新してください。",
+            "색인된 대화도 사이드바에 표시되지 않을 수 있습니다. 다시 보내지 말고 호스트에서 확인한 뒤 여기서 새로 고치세요.",
+            "Una conversación indexada puede no aparecer en la barra lateral. Compruébalo en la aplicación y actualiza aquí sin reenviar.");
         Add("Search title or project","搜索标题或项目","搜尋標題或專案","タイトル・プロジェクト検索","제목 또는 프로젝트 검색","Buscar título o proyecto");
         Add("Use this conversation","使用此会话","使用此會話","この会話を使用","이 대화 사용","Usar esta conversación");
         Add("New conversation","新建会话","新增會話","新しい会話","새 대화","Nueva conversación");

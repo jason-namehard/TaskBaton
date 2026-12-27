@@ -2,20 +2,45 @@
 
 internal static class ZcodeSessions
 {
+    internal static string DatabasePath(string root) => Path.Combine(root, "cli", "db", "db.sqlite");
+
+    internal static string[] IndexPaths(string root, string? workingDirectory)
+    {
+        // Sync and discovery must agree on the desktop index. A move can leave both
+        // the original and project-local files on disk, including stale task IDs.
+        if (CliRecipes.ZcodeDesktopDataDirectory(root, strict: true) is { } desktop)
+            return [Path.Combine(desktop, "tasks-index.sqlite")];
+        var userIndex = Path.Combine(root, "v2", "tasks-index.sqlite");
+        if (workingDirectory is null) return [userIndex];
+        var projectIndex = Path.Combine(workingDirectory, ".zcode", "v2", "tasks-index.sqlite");
+        return new[] { userIndex, projectIndex }.Distinct(OperatingSystem.IsWindows()
+            ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal).ToArray();
+    }
+
     internal static IReadOnlyList<SessionRecord> Query(string root, string? workingDirectory, string? sessionId, CancellationToken cancellationToken)
     {
-        var database = Path.Combine(root, "cli", "db", "db.sqlite");
+        var database = DatabasePath(root);
         using var connection = SessionProviders.OpenReadOnly(database);
         using var transaction = connection.BeginTransaction(deferred: true);
         var indexes = new HashSet<string>(StringComparer.Ordinal);
-        var indexPaths = new[] { Path.Combine(root, "v2", "tasks-index.sqlite"),
-            workingDirectory is null ? null : Path.Combine(workingDirectory, ".zcode", "v2", "tasks-index.sqlite") }
-            .Where(p => p is not null && File.Exists(p)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var indexPaths = IndexPaths(root, workingDirectory).Where(File.Exists).ToArray();
         foreach (var index in indexPaths)
         {
-            using var indexConnection = SessionProviders.OpenReadOnly(index!);
+            using var indexConnection = SessionProviders.OpenReadOnly(index);
+            using var schema = indexConnection.CreateCommand();
+            schema.CommandText = "SELECT name FROM pragma_table_info('tasks')";
+            var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var fields = schema.ExecuteReader())
+                while (fields.Read()) columns.Add(fields.GetString(0));
             using var indexCommand = indexConnection.CreateCommand();
-            indexCommand.CommandText = "SELECT task_id FROM tasks";
+            indexCommand.CommandText = "SELECT task_id FROM tasks WHERE task_id IS NOT NULL";
+            foreach (var flag in new[] { "archived", "deleted", "cli_deleted" })
+                if (columns.Contains(flag)) indexCommand.CommandText += $" AND COALESCE({flag},0)=0";
+            if (sessionId is not null)
+            {
+                indexCommand.CommandText += " AND task_id=$id";
+                indexCommand.Parameters.AddWithValue("$id", sessionId);
+            }
             using var indexReader = indexCommand.ExecuteReader();
             while (indexReader.Read()) { cancellationToken.ThrowIfCancellationRequested(); indexes.Add(indexReader.GetString(0)); }
         }

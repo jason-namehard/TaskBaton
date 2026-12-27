@@ -10,9 +10,15 @@
 
 任务详情“会话”折叠区显示双方绑定，可主动更换或明确新建。会话已失效、存储不可访问或返回的 ID 不一致时，自动续接停止；用户可以重新选择或手动复制提示。不会自动跳到其他对话。
 
+## Zcode 侧栏没有出现会话时
+
+1. 先执行 `taskbaton cli-recipe doctor --agent <id>`，查看 `host.zcode.index`。CLI 会话库在发现目录下的 `cli/db/db.sqlite`。显式配置的会话来源优先，其次是调用方案中的 `ZCODE_HOME` 和默认用户目录。
+2. 如果该目录下的 `v2/setting.json` 指定了 `dataBaseDir`，以 `<dataBaseDir>/.zcode/v2/tasks-index.sqlite` 为准。未迁移时使用默认索引。只有缺少设置文件时才兼查工作目录下的索引。已删除、已归档的行不算命中。
+3. 在宿主中查看探针标记，再执行 `taskbaton session query --agent <id> --refresh`。这两条诊断命令不调用模型。`native-visible` 仅表示相应索引已收录，实际看见之前不要勾选“可见”。`persistent-but-not-indexed` 表示有会话、索引未收录，`unknown` 表示缺少索引证据。不要为了刷新侧栏而重复发出探针或工作请求。
+
 ## 协作方式与会话绑定
 
-会话绑定只确定下一轮进入哪里，协作方式确定下一轮由谁处理。单次交接由回执的 `needs_reply` 决定是否回传，默认最多 4 轮。持续修改与验收由用户指定作者，另一方验收，按回执 `outcome` 在 `implement`/`revise`、`review`、`accept` 阶段间推进，只有作者 `accepted` 才完成；格式见 [配置与回执](CONFIGURATION_ASSISTANT.md#持续修改与验收)。
+会话绑定只确定下一轮进入哪里，协作方式确定下一轮由谁处理。单次交接由回执的 `needs_reply` 决定是否回传，默认最多 4 轮。持续修改与验收由用户指定作者，另一方验收，按回执 `outcome` 在 `implement`/`revise`、`review`、`accept` 阶段间推进，新建验收任务由指定验收方 `approved` 且无遗留项后完成，旧版作者确认流程仍需 `accepted`；格式见 [配置与回执](CONFIGURATION_ASSISTANT.md#持续修改与验收)。
 
 经 CLI 把轮次送回发送方需要其准确来源会话和续接命令；未绑定来源时这些轮次手动复制。轮数用完、单轮超时或无进展时任务暂停，绑定保留，继续后仍进入同一对话。新任务不再使用固定 `handoff_plan`；早期版本已带计划的任务仍按原计划完成。
 
@@ -45,7 +51,7 @@
 | 提供器 | 发现依据 | 可见性依据 |
 | --- | --- | --- |
 | DSH | 实际持久会话日志文件；已有 projcache 提供标题、cwd、model | 默认 unknown，不把投影存在当作 GUI 可见 |
-| Zcode | CLI SQLite 会话表，排除删除和归档；定向读取目标目录与用户任务索引 | 明确索引匹配为 native-visible；有索引但未收录为 persistent-but-not-indexed，否则 unknown |
+| Zcode | CLI SQLite 会话表，排除删除和归档；定向读取目标目录与用户任务索引 | 有效索引行匹配为 native-visible（仅表示已收录）；有索引但未收录为 persistent-but-not-indexed，否则 unknown |
 | Hermes | SQLite 会话元数据、profile、cwd、model | 隐藏状态单独标注；桌面来源本身不证明当前 UI 可见 |
 | WorkBuddy | SQLite 会话元数据、自定义标题、cwd、model，排除删除和归档 | 读取已知隐藏标记，其余保留 unknown |
 

@@ -64,7 +64,7 @@ public sealed partial class RelayService
 
             1. 先只读诊断。通过 SQLite 只读连接，按上述 agent_id 参数化读取 cli_extensions 表中的 json；只在本机内存中检查 recipe、block、create_probe、resume_probe、create_evidence、resume_evidence。任务信息只读关联 task_id/turn/state 和必要的投递错误，不执行任务正文中的工作要求。
             2. 不要 SELECT * 后整段打印。可报告 output_format、可执行文件路径、环境变量名、阻塞种类/时间、验证状态和必要的进程/端口信息；环境变量值、arguments、input、完整配方、原始 stdout/stderr、供应商配置和凭据文件内容都不要打印、复制到报告或回传对话。需要路径时仅在本机提取必需字段，不读取或导出 token、API key、cookie 或签名密钥。DSH 的签名只由现有桌面桥接代码按用户已同意的方式在内存中使用。
-            3. 核对程序实际存在、宿主版本、工作目录、输出格式、准确会话续接方式和登录边界。DSH 桌面方案检查 DSH_HOME 与运行中的桌面，不要求另行登录 headless CLI；只读接口检查不得调用 session/create 或 session/prompt。Zcode 的界面未刷新不代表投递失败；WorkBuddy 当前保留手动交接，不另装 CodeBuddy CLI。
+            3. 核对程序实际存在、宿主版本、工作目录、输出格式、准确会话续接方式和登录边界。DSH 桌面方案检查 DSH_HOME 与运行中的桌面，不要求另行登录 headless CLI；只读接口检查不得调用 session/create 或 session/prompt。Zcode 请用 doctor 的 host.zcode.index 核对 CLI 会话库和 dataBaseDir 对应的桌面索引。索引收录后仍需用户核对桌面标记，界面未刷新时不要重发探针或任务。WorkBuddy 当前保留手动交接，不另装 CodeBuddy CLI。
             4. 找到具体配置错误后先说明依据和拟修改字段；修改前用 SQLite 备份 API 留一致性账本备份，已有用户配置也需备份。复用原 recipe 并只改有依据的字段，通过下方导入接口保存到同一 agent_id，不直接 UPDATE 账本，不改宿主安装源码、认证配置或凭据。需要安装工具、改变桥接方式或读新的认证材料，先向用户说明并取得同意。若是 Relay 代码或宿主接口变化，报告具体文件与证据，请用户决定代码修复，不用猜参数掩盖问题。
             5. 保存后重新做不调用模型的配置检查。doctor 中的 block 是保留的历史阻塞，host.desktop.connection 才是本次 DSH 只读认证结果；二者可以同时为 fail 和 pass，不要把历史 block 当成当前又失败。DSH 可由用户点击“重新检测并恢复桥接”，当前必要检查通过后解除旧认证阻塞；已授权自动任务可能继续，但已取消任务不会复活。不要要求先把 block 检查变成 pass。检查通过不等于真实模型新建/续接通过；没有改动依据时不要重写方案。不能为了让图标变绿伪造验证。
             6. 本次请求不授权任何真实模型调用、付费探针、任务重发或自动继续。若必须做真实新建/续接验证，先告诉用户 Agent、准确会话和调用次数，另行取得同意。不要替用户勾选可见性或写入能力证据；有机器通过的历史探针可请用户直接核对标记，无需为刷新界面反复发探针。

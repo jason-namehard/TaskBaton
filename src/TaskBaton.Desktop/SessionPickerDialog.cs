@@ -16,6 +16,7 @@ public sealed class SessionPickerDialog : Window
     private readonly DataGrid table;
     private readonly TextBox search;
     private readonly Button refreshButton;
+    private readonly TextBlock visibilityNote;
     private readonly CancellationTokenSource cancellation=new();
     private IReadOnlyList<SessionRecord> sessions=[];
     private bool refreshing;
@@ -29,6 +30,9 @@ public sealed class SessionPickerDialog : Window
         var name=service.Agents().Single(a=>a.AgentId==agentId).DisplayName??agentId;
         ui.Body.Children.Add(ui.Note(name));
         ui.Body.Children.Add(ui.Note("Only this Agent is scanned. Sorting never selects a conversation for you."));
+        visibilityNote=ui.Note("An index entry does not confirm sidebar visibility. Check the host, then refresh here without sending again.");
+        visibilityNote.Visibility=Visibility.Collapsed;
+        ui.Body.Children.Add(visibilityNote);
         search=ui.Field(ui.Body,"Search title or project","SessionSearch");
         table=new DataGrid{Name="SessionsTable",AutoGenerateColumns=false,IsReadOnly=true,SelectionMode=DataGridSelectionMode.Single,
             Height=300,MinHeight=160,Margin=new(0,8,0,8),CanUserAddRows=false};
@@ -81,12 +85,20 @@ public sealed class SessionPickerDialog : Window
 
     private void ShowSessions()
     {
+        visibilityNote.Visibility=sessions.Any(s=>s.Visibility is "native-visible" or "persistent-but-not-indexed")
+            ? Visibility.Visible : Visibility.Collapsed;
         var selected=(table.SelectedItem as SessionRow)?.Session.SessionId;
         var query=search.Text.Trim();
         var rows=sessions.Where(s=>query.Length==0||new[]{s.Title,s.Cwd,s.SessionId}.Any(v=>v?.Contains(query,StringComparison.OrdinalIgnoreCase)==true))
             .OrderByDescending(s=>preferredCwd is not null&&string.Equals(s.Cwd,preferredCwd,StringComparison.OrdinalIgnoreCase))
             .ThenByDescending(s=>s.UpdatedAt)
-            .Select(s=>new SessionRow(s,s.Title??s.SessionId,s.Cwd??"",s.UpdatedAt?.ToLocalTime().ToString("g",CultureInfo.CurrentUICulture)??"",s.Model??"",s.Visibility)).ToArray();
+            .Select(s=>new SessionRow(s,s.Title??s.SessionId,s.Cwd??"",s.UpdatedAt?.ToLocalTime().ToString("g",CultureInfo.CurrentUICulture)??"",s.Model??"",s.Visibility switch
+            {
+                "native-visible" => ui.T("Indexed"),
+                "persistent-but-not-indexed" => ui.T("Not indexed"),
+                "unknown" => ui.T("Unknown"),
+                _ => s.Visibility
+            })).ToArray();
         table.ItemsSource=rows;
         table.SelectedItem=selected is null?null:rows.SingleOrDefault(r=>r.Session.SessionId==selected);
     }

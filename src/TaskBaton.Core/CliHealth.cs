@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using Microsoft.Data.Sqlite;
 
 namespace TaskBaton.Core;
 
@@ -45,7 +46,12 @@ public sealed partial class RelayService
             ? new("resume", "warn", "方案没有续接命令：每轮都会新建会话，回稿不能回到同一对话。")
             : new("resume", "pass", "已配置续接命令。"));
         checks.AddRange(HostChecks(recipe, format));
-        if (CliRecipes.IsZcode(recipe)) checks.AddRange(ZcodeParityChecks(recipe));
+        if (CliRecipes.IsZcode(recipe))
+        {
+            checks.AddRange(ZcodeParityChecks(recipe));
+            if (DiscoverySource(agentId) is { Provider: "zcode" } source)
+                checks.Add(ZcodeIndexCheck(source.StorageRoot, extension));
+        }
         if (extension.Block is { } block) checks.Add(new("block", "fail", block.Message));
         checks.Add(new("verified.create", extension.CanCreate ? "pass" : "warn", extension.CanCreate
             ? "新建会话已验证。" : "新建会话尚未验证：探针通过并确认可见，或一次新建会话的真实交接写回回执后才会自动投递。"));
@@ -55,7 +61,7 @@ public sealed partial class RelayService
         return checks;
     }
 
-    private static IEnumerable<CliHealthCheck> HostChecks(CliRecipe recipe, string format)
+    private IEnumerable<CliHealthCheck> HostChecks(CliRecipe recipe, string format)
     {
         var arguments = recipe.Create.Arguments.Prepend(recipe.Create.Executable).ToArray();
         if (format == "claude-json")
@@ -109,7 +115,7 @@ public sealed partial class RelayService
                     yield return new($"host.toolsearch.{name}", "fail", "Zcode 命令行没有声明 --toolsearch-mode local：桌面按需加载工具，命令行默认把全部工具定义随每次请求发送，大型 MCP 会让每次请求多出约 26 万 token。请重新导入调用方案（Relay 会自动补上）。");
             }
             var config = recipe.Create.Environment?.GetValueOrDefault("ZCODE_PERSONAL_PROVIDER_CONFIG_FILE")
-                ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".zcode", "v2", "provider_config.json");
+                ?? Path.Combine(ZcodeUserDirectory, "v2", "provider_config.json");
             // The desktop app registers account plans itself; a standalone CLI needs the identity record that `zcode login` writes.
             // A default model on a provider with its own API key needs no account plan.
             yield return ZcodeDefaultProviderName(config) is { } own
@@ -120,6 +126,36 @@ public sealed partial class RelayService
             yield return HasZcodeDefaultModel(config)
                 ? new("host.model", "pass", "已设置命令行默认模型（" + config + "）。")
                 : new("host.model", "warn", "Zcode 命令行没有默认模型；登录后会自动写入，在桌面切换模型不会写入这一项。");
+        }
+    }
+
+    // An index row is a discovery hint. Only the user can confirm the marker in the desktop UI.
+    private static CliHealthCheck ZcodeIndexCheck(string root, CliExtensionRecord extension)
+    {
+        const string id = "host.zcode.index";
+        var workingDirectory = extension.Recipe.Create.WorkingDirectory;
+        try
+        {
+            var database = ZcodeSessions.DatabasePath(root);
+            var paths = ZcodeSessions.IndexPaths(root, workingDirectory);
+            var indexes = paths.Where(File.Exists).ToArray();
+            if (!File.Exists(database))
+                return new(id, "warn", $"未找到 Zcode CLI 会话库 {database}。请核对会话发现目录，侧栏索引不能代替会话库。");
+            if (indexes.Length == 0)
+                return new(id, "warn", $"Zcode 侧栏索引未找到，界面可见性 unknown。请核对 dataBaseDir 和 {string.Join("、", paths)}，无需重发探针。");
+            if (extension.CreateProbe is not { MachinePassed: true, SessionCleaned: false, SessionId: { Length: > 0 } sessionId })
+                return new(id, "pass", $"找到 Zcode CLI 会话库 {database} 和侧栏索引 {string.Join("、", indexes)}。仅检查文件存在，未确认会话可见性。");
+
+            var session = ZcodeSessions.Query(root, workingDirectory, sessionId, CancellationToken.None).SingleOrDefault();
+            if (session is null)
+                return new(id, "warn", "Zcode CLI 会话库中没有有效的探针会话。请检查发现目录和会话是否已删除或归档。");
+            if (session.Visibility != "native-visible")
+                return new(id, "warn", $"探针会话已保存在 Zcode CLI，侧栏状态为 {session.Visibility}。核对 {string.Join("、", indexes)}，刷新后重新运行 doctor，无需重发探针。");
+            return new(id, "pass", "Zcode CLI 会话已保存，当前侧栏索引已收录。请在桌面核对原探针标记，看不到时请保留未确认状态，无需重发探针。");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or SqliteException)
+        {
+            return new(id, "warn", "无法核对 Zcode 侧栏索引，请检查桌面数据目录后重试 doctor：" + error.Message);
         }
     }
 

@@ -116,9 +116,16 @@ public static class CliRecipes
     /// The desktop's data folder: &lt;dataBaseDir&gt;/.zcode/v2 when the user moved it, else ~/.zcode/v2. Its provider file and
     /// its generated UI (visualizations) live there; its settings always stay in ~/.zcode/v2.
     /// </summary>
-    public static string? ZcodeDesktopDataDirectory(string zcodeUserDirectory, bool strict = false) =>
-        ZcodeDesktopSetting(zcodeUserDirectory, "dataBaseDir", strict) is { Length: > 0 } moved ? Path.Combine(moved, ".zcode", "v2")
-        : File.Exists(Path.Combine(zcodeUserDirectory, "v2", "setting.json")) ? Path.Combine(zcodeUserDirectory, "v2") : null;
+    public static string? ZcodeDesktopDataDirectory(string zcodeUserDirectory, bool strict = false)
+    {
+        if (ZcodeDesktopSetting(zcodeUserDirectory, "dataBaseDir", strict) is { Length: > 0 } moved)
+        {
+            if (strict && !Path.IsPathFullyQualified(moved))
+                throw new JsonException("Zcode desktop setting dataBaseDir must be an absolute path.");
+            return Path.Combine(moved, ".zcode", "v2");
+        }
+        return File.Exists(Path.Combine(zcodeUserDirectory, "v2", "setting.json")) ? Path.Combine(zcodeUserDirectory, "v2") : null;
+    }
 
     public static string ZcodeVisualizationsDirectory(CliCommand command, string zcodeUserDirectory) => Path.Combine(
         ZcodeDesktopDataDirectory(zcodeUserDirectory) ?? Path.GetDirectoryName(command.Environment?.GetValueOrDefault("ZCODE_PERSONAL_PROVIDER_CONFIG_FILE")

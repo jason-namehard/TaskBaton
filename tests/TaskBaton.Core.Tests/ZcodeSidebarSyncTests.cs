@@ -195,6 +195,81 @@ public sealed class ZcodeSidebarSyncTests
     }
 
     [TestMethod]
+    public async Task DiscoveryFollowsTheMovedDesktopIndexEvenWhenOldIndexesStillExist()
+    {
+        Assert.AreEqual("synced", Sync().Status);
+        var projectIndex = Path.Combine(root, ".zcode", "v2", "tasks-index.sqlite");
+        CreateIndex(projectIndex);
+        Execute(projectIndex, "INSERT INTO tasks(task_id) VALUES('sess_fixture')");
+        var moved = Path.Combine(root, "moved");
+        var movedIndex = Path.Combine(moved, ".zcode", "v2", "tasks-index.sqlite");
+        CreateIndex(movedIndex);
+        File.WriteAllText(Path.Combine(zcode, "v2", "setting.json"), JsonSerializer.Serialize(new { dataBaseDir = moved }));
+
+        var first = await service.QuerySessionsAsync("b", refresh: true);
+        Assert.AreEqual("persistent-but-not-indexed", first.Sessions.Single().Visibility);
+        Assert.AreEqual("synced", Sync().Status);
+        var exact = await service.ValidateDiscoveredSessionAsync("b", "sess_fixture");
+        Assert.AreEqual("exists", exact.Status);
+        Assert.AreEqual("native-visible", exact.Session!.Visibility);
+        Assert.AreEqual("persistent-but-not-indexed", service.CachedSessions("b")!.Sessions.Single().Visibility);
+        Assert.AreEqual("native-visible", (await service.QuerySessionsAsync("b", refresh: true)).Sessions.Single().Visibility);
+        Assert.IsFalse(service.CliExtension("b")!.CanCreate);
+    }
+
+    [TestMethod]
+    public async Task DiscoveryDoesNotUseStaleIndexesWhenTheConfiguredIndexIsMissing()
+    {
+        Assert.AreEqual("synced", Sync().Status);
+        var moved = Path.Combine(root, "moved");
+        File.WriteAllText(Path.Combine(zcode, "v2", "setting.json"), JsonSerializer.Serialize(new { dataBaseDir = moved }));
+        var exact = await service.ValidateDiscoveredSessionAsync("b", "sess_fixture");
+        Assert.AreEqual("exists", exact.Status);
+        Assert.AreEqual("unknown", exact.Session!.Visibility);
+        var check = service.CliHealth("b").Single(c => c.Id == "host.zcode.index");
+        Assert.AreEqual("warn", check.Status);
+        StringAssert.Contains(check.Message, Path.Combine(moved, ".zcode", "v2", "tasks-index.sqlite"));
+        Assert.IsFalse(Directory.Exists(moved));
+    }
+
+    [TestMethod]
+    [DataRow("archived")]
+    [DataRow("deleted")]
+    [DataRow("cli_deleted")]
+    public async Task InactiveSidebarRowsDoNotCountAsVisible(string flag)
+    {
+        Assert.AreEqual("synced", Sync().Status);
+        Execute(index, $"UPDATE tasks SET {flag}=1");
+        var exact = await service.ValidateDiscoveredSessionAsync("b", "sess_fixture");
+        Assert.AreEqual("exists", exact.Status);
+        Assert.AreEqual("persistent-but-not-indexed", exact.Session!.Visibility);
+    }
+
+    [TestMethod]
+    [DataRow("bad json")]
+    [DataRow("{\"dataBaseDir\":\"relative\"}")]
+    public async Task BrokenDesktopSettingsCannotMakeAnOldIndexLookCurrent(string settings)
+    {
+        Assert.AreEqual("synced", Sync().Status);
+        var cached = await service.QuerySessionsAsync("b", refresh: true);
+        File.WriteAllText(Path.Combine(zcode, "v2", "setting.json"), settings);
+        var refresh = await service.QuerySessionsAsync("b", refresh: true);
+        Assert.IsNotNull(refresh.Message);
+        Assert.IsEmpty(refresh.Sessions);
+        Assert.AreEqual(cached.ScannedAt, service.CachedSessions("b")!.ScannedAt);
+        Assert.AreEqual("unavailable", (await service.ValidateDiscoveredSessionAsync("b", "sess_fixture")).Status);
+        Assert.AreEqual("warn", service.CliHealth("b").Single(c => c.Id == "host.zcode.index").Status);
+        Assert.AreEqual("failed", Sync().Status);
+    }
+
+    [TestMethod]
+    public void InferredSourceUsesTheSameUserDirectoryAsSidebarSync()
+    {
+        service.RegisterManual("other", "ZCode Desktop", "Other");
+        Assert.AreEqual(zcode, service.DiscoverySource("other")!.StorageRoot);
+    }
+
+    [TestMethod]
     public async Task CleanupFindsTheMovedIndexUsedForProbeSync()
     {
         var moved = Path.Combine(root, "moved");
@@ -239,10 +314,25 @@ public sealed class ZcodeSidebarSyncTests
         Assert.IsTrue(disabled.MachinePassed, disabled.Error);
         Assert.AreEqual("disabled", disabled.SidebarSync!.Status);
         Assert.AreEqual(0L, Scalar(index, "SELECT COUNT(*) FROM tasks"));
+        var missing = service.CliHealth("b").Single(check => check.Id == "host.zcode.index");
+        Assert.AreEqual("warn", missing.Status);
+        StringAssert.Contains(missing.Message, "persistent-but-not-indexed");
+        Assert.AreEqual(0L, Scalar(index, "SELECT COUNT(*) FROM tasks"));
         service.SetCliSidebarSync("b", true, false);
         var enabled = await service.RunCliProbeAsync("b", "create");
         Assert.IsTrue(enabled.MachinePassed, enabled.Error);
         Assert.AreEqual("synced", enabled.SidebarSync!.Status, enabled.SidebarSync.Message);
+        var checks = service.CliHealth("b");
+        Assert.AreEqual("pass", checks.Single(check => check.Id == "host.zcode.index").Status);
+        Assert.AreEqual("warn", checks.Single(check => check.Id == "verified.create").Status);
+        Execute(index, "UPDATE tasks SET archived=1");
+        var archived = service.CliHealth("b").Single(check => check.Id == "host.zcode.index");
+        Assert.AreEqual("warn", archived.Status);
+        StringAssert.Contains(archived.Message, "persistent-but-not-indexed");
+        Execute(index, "UPDATE tasks SET archived=0");
+        Assert.AreEqual("pass", service.CliHealth("b").Single(check => check.Id == "host.zcode.index").Status);
+        Assert.AreEqual(enabled, service.CliExtension("b")!.CreateProbe);
+        Assert.IsFalse(service.CliExtension("b")!.CanCreate);
         service.ConfirmCliProbe("b", enabled.ProbeId, true);
         var resumed = await service.RunCliProbeAsync("b", "resume");
         Assert.IsTrue(resumed.MachinePassed, resumed.Error);

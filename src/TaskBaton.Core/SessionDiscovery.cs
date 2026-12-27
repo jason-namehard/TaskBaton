@@ -28,7 +28,7 @@ public sealed partial class RelayService
         var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var root = provider switch
         {
-            "zcode" => EnvironmentPath("ZCODE_HOME") ?? Path.Combine(user, ".zcode"),
+            "zcode" => EnvironmentPath("ZCODE_HOME") ?? ZcodeUserDirectory,
             "hermes" => HermesRoot(EnvironmentPath("HERMES_HOME"), recipe, user),
             "workbuddy" => EnvironmentPath("WORKBUDDY_CONFIG_DIR") ?? EnvironmentPath("CODEBUDDY_CONFIG_DIR") ?? Path.Combine(user, ".workbuddy"),
             // DSH's CLI data root varies with its desktop installation; require its explicit environment or a configured source.
