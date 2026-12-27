@@ -162,6 +162,58 @@ public sealed class AutoDeliveryTests
     }
 
     [TestMethod]
+    public async Task AutomaticReviewPausesAtLimitAndResumesExactWorkAndReviewSessionsAfterExtension()
+    {
+        await Verify("agent-a"); await Verify("agent-b");
+        Outcomes("agent-b", "submitted", "submitted");
+        Outcomes("agent-a", "changes_requested", "approved");
+        var taskId = service.CreateCliHandoff(new("agent-a", "agent-b", "Fix the failing test",
+            OriginSessionId: "source-a", EnableDirection: true, OriginCwd: root, TargetCwd: root,
+            Collaboration: new("agent-b", "Tests pass", MaxReviewRounds: 1, ReviewerFinal: true, ReviewerId: "agent-a"),
+            AutoDeliver: true)).Task.TaskId;
+
+        var paused = await SyncUntilSettled(taskId);
+        Assert.AreEqual(TaskState.Paused, paused.State);
+        Assert.AreEqual("round_limit", paused.PauseReason);
+        Assert.AreEqual("revise", paused.Collaboration!.Phase);
+        Assert.AreEqual(1, paused.Collaboration.ReviewRound);
+        Assert.HasCount(1, paused.Collaboration.OpenItems);
+        Assert.AreEqual("user", service.FileHandoffProgress(paused).WaitingOn);
+
+        // Both fixtures already have their next response queued. Reopening cannot spend a new turn.
+        service = new RelayService(service.Home, clock);
+        Assert.AreEqual("handoff_extra_rounds", Assert.ThrowsExactly<RelayException>(() =>
+            service.ContinueFileHandoff(taskId)).Code);
+        Assert.AreEqual(TaskState.Paused, (await SyncUntilSettled(taskId)).State);
+        CollectionAssert.AreEqual(new[] { "create" }, Calls("agent-b"));
+        CollectionAssert.AreEqual(new[] { "create" }, Calls("agent-a"));
+
+        service.ContinueFileHandoff(taskId, extraRounds: 1);
+        var completed = await SyncUntilSettled(taskId);
+        Assert.AreEqual(TaskState.Succeeded, completed.State);
+        Assert.AreEqual("delivered", service.FileHandoffProgress(completed).Completion);
+        var review = completed.Collaboration!;
+        Assert.AreEqual(2, review.MaxReviewRounds);
+        Assert.AreEqual(2, review.ReviewRound);
+        using var revision = JsonDocument.Parse(File.ReadAllText(service.ManualContextPath(paused)));
+        var instructions = revision.RootElement.GetProperty("collaboration");
+        Assert.AreEqual(paused.Collaboration.OpenItems[0], instructions.GetProperty("open_items")[0].GetString());
+        Assert.AreEqual(2, instructions.GetProperty("max_review_rounds").GetInt32());
+        CollectionAssert.AreEqual(new[]
+        {
+            (0, "agent-b", "implement", "submitted"), (1, "agent-a", "review", "changes_requested"),
+            (2, "agent-b", "revise", "submitted"), (3, "agent-a", "review", "approved")
+        }, review.History.Select(step => (step.Turn, step.AgentId, step.Phase, step.Outcome)).ToArray());
+        Assert.IsTrue(File.Exists(review.Deliverable));
+        Assert.AreEqual(review.History[2].ResultPath, review.Deliverable);
+        Assert.AreNotEqual(review.History[0].ResultPath, review.Deliverable);
+        CollectionAssert.AreEqual(new[] { "create", "created-agent-b" }, Calls("agent-b"));
+        CollectionAssert.AreEqual(new[] { "create", "created-agent-a" }, Calls("agent-a"));
+        Assert.AreEqual("source-a", service.TaskSession(taskId, "agent-a", "work")!.SessionId);
+        Assert.AreEqual("created-agent-a", service.TaskSession(taskId, "agent-a", "review")!.SessionId);
+    }
+
+    [TestMethod]
     public async Task UnverifiedRecipeCanBeSentByHandButIsNeverSentUnattended()
     {
         Outcomes("agent-b", "submitted");
