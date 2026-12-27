@@ -51,6 +51,8 @@ Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/PACKAGE_USAGE.md') -Destina
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/GETTING_STARTED.md') -Destination (Join-Path $destination 'GETTING_STARTED.md')
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/CONFIGURATION_ASSISTANT.md') -Destination (Join-Path $destination 'CONFIGURATION_ASSISTANT.md')
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/SESSIONS.md') -Destination (Join-Path $destination 'SESSIONS.md')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'try-handoff.ps1') -Destination $destination
+Copy-Item -LiteralPath (Join-Path $projectRoot 'protocol/examples/minimal') -Destination (Join-Path $destination 'example') -Recurse
 if ($IncludeDesktop) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'TryDemo.cmd') -Destination $destination }
 # Optional Authenticode signing (2026-11-21, ZCode): no-ops unless TASKBATON_SIGN_PFX is set.
 & (Join-Path $PSScriptRoot 'sign-output.ps1') -OutputDirectory $destination

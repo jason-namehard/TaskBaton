@@ -12,16 +12,18 @@ Windows 安装器使用 [Inno Setup](https://github.com/jrsoftware/issrc) 构建
 | --- | --- | --- | --- |
 | Microsoft.Data.Sqlite / Microsoft.Data.Sqlite.Core | 10.0.13 | MIT；.NET Foundation and Contributors | SQLite 驱动 |
 | System.CommandLine | 2.0.13 | MIT；.NET Foundation and Contributors | 命令行解析及帮助 |
-| [YamlDotNet](https://github.com/aaubry/YamlDotNet) | 18.1.2 | MIT；Copyright (c) Antoine Aubry and contributors | 读取 HANDOFF.md 的 YAML frontmatter（TaskBaton.Protocol） |
-| [JsonSchema.Net](https://github.com/gregsdennis/json-everything) | 8.0.5 | MIT；Copyright (c) Greg Dennis | JSON Schema 2020-12 校验（TaskBaton.Protocol） |
-| JsonPointer.Net / Json.More.Net | 6.0.1 / 2.2.0 | MIT；Copyright (c) Greg Dennis | JsonSchema.Net 的传递依赖 |
-| Humanizer.Core | 3.0.1 | MIT；Copyright (c) Humanizr contributors | JsonSchema.Net 的传递依赖 |
+| [YamlDotNet](https://github.com/YamlDotNet/YamlDotNet) | 18.1.2 | MIT；Copyright (c) Antoine Aubry and contributors | 读取 HANDOFF.md 的 YAML frontmatter（TaskBaton.Protocol） |
+| [JsonSchema.Net](https://github.com/json-everything/json-everything) | 8.0.5 | MIT；Copyright (c) .NET Foundation and Contributors | JSON Schema 2020-12 校验（TaskBaton.Protocol） |
+| JsonPointer.Net / Json.More.Net | 6.0.1 / 2.2.0 | MIT；Copyright (c) .NET Foundation and Contributors | JsonSchema.Net 的传递依赖 |
+| Humanizer.Core | 3.0.1 | MIT；Copyright (c) .NET Foundation and Contributors | JsonSchema.Net 的传递依赖 |
 | SQLitePCLRaw.bundle_e_sqlite3 / core / lib.e_sqlite3 / provider.e_sqlite3 | 2.1.13 | Apache-2.0；Copyright 2014–2024 SourceGear, LLC | SQLite 原生桥接及二进制 |
 | SQLite | 由 lib.e_sqlite3 包携带 | [上游 public domain 声明](https://www.sqlite.org/copyright.html) | 嵌入式数据库引擎 |
 | ModelContextProtocol / ModelContextProtocol.Core | 2.3.0 | 包声明 Apache-2.0；Model Context Protocol a Series of LF Projects, LLC，许可转换中的 MIT 内容另见原文 | stdio MCP 协议、协商、工具与客户端测试 |
 | Microsoft.Extensions.Hosting 及实际传递依赖 | 10.0.13；完整版本见 lockfile | MIT；.NET Foundation and Contributors | MCP 服务生命周期、依赖注入及 stderr 日志 |
 | Tomlyn | 2.10.1 | BSD-2-Clause；Copyright 2019–2026 Alexandre Mutel | TOML 读取与语法校验 |
 | [ZstdSharp.Port](https://github.com/oleg-st/ZstdSharp) | 0.8.8 | MIT；Copyright (c) 2021 Oleg Stepanischev，许可见 `licenses/ZstdSharp-MIT.txt` | 读取 DSH 的 Zstandard 会话日志，核对探针图片附件的引用 |
+
+YamlDotNet 和 libyaml 的许可见 `licenses/YamlDotNet-MIT.txt`、`licenses/YamlDotNet-libyaml.txt`（[对应修订](https://github.com/YamlDotNet/YamlDotNet/tree/96e95091cd4f554fe0e6b5adfdd78032aed87272)）。三个 Json Everything 包随附的相同许可见 `licenses/JsonEverything-MIT.txt`，Humanizer 许可见 `licenses/Humanizer-MIT.txt`（[对应修订](https://github.com/Humanizr/Humanizer/tree/6e54d3786f4c4fe2cf665fa41d74a6e79bf9a85f)）。
 
 许可全文位于 `licenses/`。Microsoft.Data.Sqlite 来源为 [dotnet/efcore](https://github.com/dotnet/efcore)，System.CommandLine 来源为 [dotnet/command-line-api](https://github.com/dotnet/command-line-api)，SQLitePCLRaw 来源为 [ericsink/SQLitePCL.raw](https://github.com/ericsink/SQLitePCL.raw)。许可证适用于各自组件，不因本项目 MIT 声明而被替换。打包脚本将本文件、项目 LICENSE 和依赖许可全文一起复制到分发目录。
 
@@ -31,7 +33,7 @@ MCP SDK 使用固定 NuGet 修订 [9a327829](https://github.com/modelcontextprot
 
 MSTest.TestFramework / MSTest.TestAdapter 4.0.2、Microsoft.NET.Test.Sdk 18.0.1 用于构建和测试，不随 CLI 应用分发。其传递依赖由许可检查脚本一并列出；本次恢复的全部开发包声明为 MIT 或 Apache-2.0。具体版本和内容记录在测试项目的 lockfile。
 
-.NET SDK 和运行时遵循 [.NET 许可](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT) 及其第三方声明。CLI/MCP 为 framework-dependent；WPF GUI 与 Windows 通知程序为 self-contained，打包脚本把实际 .NET Core / Windows Desktop runtime pack 的许可和声明复制到发布包 `licenses/dotnet-runtime/`。GUI 复用 WPF 平台控件与 Win32 消息，不增加第三方 UI 或图形框架。
+.NET SDK 和运行时遵循 [.NET 许可](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT) 及其第三方声明。安装版和 portable-win-x64 便携版的 CLI/MCP 自带运行库；cli-mcp、windows-x64 两种 ZIP 的 CLI/MCP 依赖系统运行库。WPF GUI 与 Windows 通知程序自带运行库，打包脚本把实际 .NET Core / Windows Desktop runtime pack 的许可和声明复制到发布包 `licenses/dotnet-runtime/`。GUI 复用 WPF 平台控件与 Win32 消息，不增加第三方 UI 或图形框架。
 
 ## 可选 Windows 通知组件
 

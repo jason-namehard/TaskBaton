@@ -36,6 +36,8 @@ try {
     $required=@('taskbaton.dll','taskbaton.runtimeconfig.json','mcp/taskbaton-mcp.dll','mcp/taskbaton-mcp.runtimeconfig.json',
         'relay.dll','relay.runtimeconfig.json','mcp/relay-mcp.dll','mcp/relay-mcp.runtimeconfig.json',
         'README.md','GETTING_STARTED.md','CONFIGURATION_ASSISTANT.md','SESSIONS.md','LICENSE','THIRD_PARTY_NOTICES.md','DISTRIBUTION_TERMS.md',
+        'try-handoff.ps1','example/HANDOFF.md','example/receipt.json','example/notes/result.md',
+        'licenses/YamlDotNet-MIT.txt','licenses/YamlDotNet-libyaml.txt','licenses/JsonEverything-MIT.txt','licenses/Humanizer-MIT.txt',
         'licenses/MCP-SDK-Apache-2.0.txt','licenses/Tomlyn-BSD-2-Clause.txt','licenses/ZstdSharp-MIT.txt')
     if ($windows) { $required+=@('taskbaton.exe','relay.exe','tb.exe','mcp/taskbaton-mcp.exe','mcp/relay-mcp.exe','TryDemo.cmd','gui/TaskBaton.Desktop.exe','gui/coreclr.dll',
         'gui/PresentationFramework.dll','desktop/TaskBaton.Notify.exe') }

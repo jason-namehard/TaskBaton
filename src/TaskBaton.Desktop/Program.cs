@@ -34,6 +34,13 @@ internal static class Program
         }
     }
 
-    internal static string NewDemoHome() => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "TaskBaton.Demos", Guid.NewGuid().ToString());
+    internal static string NewDemoHome() => NewDemoHome(TaskBatonHome.PortableRoot);
+
+    internal static string NewDemoHome(string? portableRoot)
+    {
+        var parent = portableRoot is null
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TaskBaton.Demos")
+            : Path.Combine(portableRoot, "demos");
+        return Path.Combine(parent, Guid.NewGuid().ToString());
+    }
 }

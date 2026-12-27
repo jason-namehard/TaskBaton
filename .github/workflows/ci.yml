@@ -22,6 +22,21 @@ jobs:
         if: runner.os == 'Windows'
         run: dotnet restore src/TaskBaton.Notify/TaskBaton.Notify.csproj --locked-mode
       - run: dotnet test --configuration Release --no-restore
+      - name: Verify the public handoff example with the composite action
+        uses: ./
+        with:
+          handoff: protocol/examples/minimal/HANDOFF.md
+          receipt: protocol/examples/minimal/receipt.json
+      - name: Check that a receipt for another attempt is rejected
+        shell: pwsh
+        run: |
+          $old = Get-Content protocol/examples/minimal/receipt.json -Raw | ConvertFrom-Json
+          $old.attempt_id = [guid]::NewGuid().ToString()
+          $path = Join-Path $env:RUNNER_TEMP 'other attempt.json'
+          $old | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $path
+          ./scripts/check-handoff.ps1 -Handoff protocol/examples/minimal/HANDOFF.md -Receipt $path
+          if ($LASTEXITCODE -ne 5) { throw "Expected conflict exit 5, got $LASTEXITCODE." }
+          exit 0
       - name: Windows GUI interaction tests
         if: runner.os == 'Windows'
         shell: pwsh
@@ -32,6 +47,21 @@ jobs:
       - name: Package CLI with license notices
         shell: pwsh
         run: ./scripts/package.ps1 -Flavor $(if ($IsWindows) { 'Windows' } else { 'Portable' }) -NoRestore
+      - name: Exercise packaged CLI, receipts and protocol example
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem artifacts/packages/*.zip
+          $package = Join-Path $env:RUNNER_TEMP 'taskbaton-package'
+          [IO.Compression.ZipFile]::ExtractToDirectory($zip.FullName, $package)
+          & "$package/try-handoff.ps1" -Directory "$env:RUNNER_TEMP/receipt walkthrough"
+          dotnet "$package/taskbaton.dll" handoff verify --file "$package/example/HANDOFF.md" --receipt "$package/example/receipt.json"
+      - name: Build and exercise the self-contained portable ZIP
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/build-portable.ps1 -Zip
+          ./scripts/test-portable.ps1
+          Copy-Item artifacts/portable/*.zip artifacts/packages/
       - name: Upload distributable
         uses: actions/upload-artifact@v4
         with:
@@ -68,7 +98,8 @@ jobs:
           else
             release_flags=(--latest)
           fi
-          gh release create "$RELEASE_TAG" release-assets/*.zip \
+          (cd release-assets && sha256sum *.zip > SHA256SUMS)
+          gh release create "$RELEASE_TAG" release-assets/*.zip release-assets/SHA256SUMS \
             --verify-tag "${release_flags[@]}" \
             --title "TaskBaton $RELEASE_TAG" \
             --notes-file "docs/releases/$RELEASE_TAG.md"

@@ -8,6 +8,10 @@
 - **便携包**：完整解压到固定目录后运行 `gui\TaskBaton.Desktop.exe`；保留解压目录位置，通知程序需要从这里启动。
 - **演示**：`TryDemo.cmd` 使用隔离账本和预设样本，不调用真实 Agent，也不读取你的现用配置。
 
+## 无需模型的命令行体验
+
+在解压后的 ZIP 根目录运行 `pwsh ./try-handoff.ps1`（PowerShell 7）。确认文件已写入时状态仍为 `running`，回执提交后为 `succeeded`，重放同一回执只完成一次。另可运行 `dotnet taskbaton.dll handoff verify --file example/HANDOFF.md --receipt example/receipt.json` 校验独立的协议样本。
+
 ## 第一次任务
 
 在任务页面选择“新建任务”，再选自动或手动传递。自动传递直接填写工作要求、选择会话；持续验收可选择最终验收方，标准可手动填写或由发起方 Agent 拟定，也可以不设验收次数上限。最终验收方通过且无未解决问题时任务完成。Relay 发送标准并记录 Agent 回执，不独立验证工作质量；自动调用可能产生模型费用。
@@ -48,6 +52,8 @@ Windows 安装版自带运行库，桌面程序、`app\taskbaton.exe` 与 `app\m
 This file ships with the release: `README.md` inside the portable ZIP and `docs\README.md` in the installer.
 
 **Start it.** The Windows installer places the app in `%LOCALAPPDATA%\Programs\TaskBaton\app` and docs in `docs`, and starts from the Start menu; uninstall from Windows Settings → Apps → Installed apps. The portable ZIP runs `gui\TaskBaton.Desktop.exe` from the folder you extracted to — keep that folder where it is so the notification helper still starts. `TryDemo.cmd` opens an isolated ledger with preset samples and never calls a real Agent.
+
+**Try the packaged CLI.** From the ZIP root run `pwsh ./try-handoff.ps1` with PowerShell 7 to observe manual dispatch and idempotent completion. Run `dotnet taskbaton.dll handoff verify --file example/HANDOFF.md --receipt example/receipt.json` to check the standalone protocol example. Neither command calls a model.
 
 **First task.** On the Tasks page choose **New task**, then an automatic or manual transfer. An automatic transfer takes the work request and an explicit conversation; review mode lets you pick the final reviewer and either write the acceptance criteria or have the initiating Agent prepare them, with an optional round limit. The task completes when the reviewer approves with no open items. Relay sends the criteria and records the Agent's receipt; it does not verify the work itself, and real calls may incur model charges. A manual transfer copies a complete prompt for the sender, takes the sender's JSON reply back and parses it into a task, then points you to the next Agent. Several turns are fine; the task ends only when it is explicitly complete. File changes never complete a task — only a valid receipt does.
 
