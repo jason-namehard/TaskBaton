@@ -3,7 +3,7 @@
 版本由 `Directory.Build.props` 的 `Version` 定义。CLI 的 `--version`、MCP serverInfo、GUI 和分发包使用同一版本；`relay_version=1` 是 JSON 协议版本，不随产品版本更名。
 
 1. 修改版本、CHANGELOG、上手指南中的版本链接，准备 `docs/releases/v<Version>.md`。
-2. 从开发分支开 PR，验证通过后合入 main，等待主线 Windows/Linux CI。Windows 额外运行真实 WPF 控件交互；两端均执行核心回归、锁定恢复、许可检查和包检查。
+2. 从开发分支开 PR，或将候选提交推送到 `release/<Version>` 分支。两种方式都先跑 Windows/Linux CI。验证通过后才合入 main，再核对主线 CI。Windows 额外运行真实 WPF 控件交互；两端均执行核心回归、锁定恢复、许可检查和包检查。
 3. 本地可用 `pwsh ./scripts/package.ps1 -Flavor Windows` 或 `Portable` 生成同结构 ZIP。脚本使用新的 staging 目录，拒绝覆盖同名包；移除旧的构建输出前核对实际路径，或指定新 `-OutputDirectory`。
 4. 为通过验证的提交创建带说明的版本标签并推送。标签必须与源版本一致，禁止移动已发布标签。
 5. 标签 CI 成功后，Release job 汇总三种 ZIP 和 `SHA256SUMS`。GitHub CLI 根据标签中的 `-preview.` 选择预览发布或正式发布，预览版不替换最新稳定版。只有 Release job 有 `contents: write`，普通 PR/测试为只读。
