@@ -8,9 +8,11 @@
 
 **把工作交给下一个编程 Agent，随时看清谁在处理、交回了什么。** TaskBaton 在本机记录请求、每次尝试绑定的会话和回执。你决定用哪些 Agent、按什么顺序交接、谁来验收。
 
-假设写作者把发布说明交给审查方。结果文件已经出现，审查还在进行，下一步该开始吗？TaskBaton 会等到有效回执再推进。同一回执重复提交只完成一次，上一轮尝试的回执也无法结束这次任务。
+假设写作者把发布说明交给审查方。结果文件已经出现，审查还在进行，下一步该开始吗？TaskBaton 会等到审查方提交完成回执再推进。同一回执重复提交只完成一次，上一轮尝试的回执也无法结束这次任务。
 
-![隔离站实测画面，发布说明已审查，另外两个任务分别在处理和等待接手](docs/images/ui-tasks-zh.png)
+[![文件写入后审查仍在进行，重复发送同一回执只记一次完成](docs/media/preview-zh.gif)](https://github.com/jason-namehard/TaskBaton/releases/download/v0.6.1-preview.1/TaskBaton-zh.mp4)
+
+[下载 33 秒中文演示](https://github.com/jason-namehard/TaskBaton/releases/download/v0.6.1-preview.1/TaskBaton-zh.mp4) · [查看静态截图](docs/images/ui-tasks-zh.png) · [复现实测](scripts/try-handoff.ps1)
 
 ## 无需模型账号，先试一次
 
@@ -49,7 +51,9 @@ pwsh ./scripts/try-handoff.ps1 -Step
 4. **跟进任务。** 可按标题、Agent、任务 ID 或会话 ID 搜索。看板展示当前处理方、回复和需要你决定的下一步。默认先读正文，勾选后能查看含元数据的原文。手动标记完成会单独记录为用户决定。
 
 <details>
-<summary>查看 Agent 管理、连接图和设置</summary>
+<summary>查看任务看板、Agent 管理、连接图和设置</summary>
+
+![隔离站实测画面，发布说明已审查，另外两个任务分别在处理和等待接手](docs/images/ui-tasks-zh.png)
 
 ![登记 Agent 和检查桥接能力](docs/images/ui-agents-zh.png)
 

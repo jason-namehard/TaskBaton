@@ -7,7 +7,7 @@
 3. 本地可用 `pwsh ./scripts/package.ps1 -Flavor Windows` 或 `Portable` 生成同结构 ZIP。脚本使用新的 staging 目录，拒绝覆盖同名包；移除旧的构建输出前核对实际路径，或指定新 `-OutputDirectory`。
 4. 为通过验证的提交创建带说明的版本标签并推送。标签必须与源版本一致，禁止移动已发布标签。
 5. 标签 CI 成功后，Release job 汇总三种 ZIP 和 `SHA256SUMS`。GitHub CLI 根据标签中的 `-preview.` 选择预览发布或正式发布，预览版不替换最新稳定版。只有 Release job 有 `contents: write`，普通 PR/测试为只读。
-6. 确认公开 Release 的标签、提交与三个 ZIP 名称一致，再按 `SHA256SUMS` 校验。用户下载的是 ZIP 应用附件；GitHub 自动生成的 Source code 是源码。
+6. 确认公开 Release 的标签、提交与三个 ZIP 名称一致，再按 `SHA256SUMS` 校验。若存在 `docs/releases/<tag>/*.mp4`，工作流会同时发布该版本的演示视频并计算摘要。用户下载的是 ZIP 应用附件；GitHub 自动生成的 Source code 是源码。
 
 示例命令（替换版本和目标提交）：
 

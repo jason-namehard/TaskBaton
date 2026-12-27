@@ -8,9 +8,11 @@
 
 **Hand work from one coding agent to another and see what came back.** TaskBaton keeps a local record of the request, the exact conversations involved and the receipt for each attempt. You choose the agents and who gets the final say.
 
-Suppose a writer hands release notes to a reviewer. A result file appears while the reviewer is still working. Should the next agent start? TaskBaton waits for a valid receipt. Replaying that receipt records a single completion. An old attempt cannot complete the new one.
+Suppose a writer hands release notes to a reviewer. A result file appears while the reviewer is still working. Should the next agent start? TaskBaton waits for the reviewer’s completion receipt. Replaying that receipt records a single completion. An old attempt cannot complete the new one.
 
-![TaskBaton showing the release notes review, a second task in progress and a third awaiting delivery. Local test agents.](docs/images/ui-tasks.png)
+[![A local review stays running after a file is written. Replaying its completion receipt counts once.](docs/media/preview-en.gif)](https://github.com/jason-namehard/TaskBaton/releases/download/v0.6.1-preview.1/TaskBaton-en.mp4)
+
+[Download the 33-second walkthrough](https://github.com/jason-namehard/TaskBaton/releases/download/v0.6.1-preview.1/TaskBaton-en.mp4) · [Static screenshot](docs/images/ui-tasks.png) · [Run the same example](scripts/try-handoff.ps1)
 
 ## Try it without a model account
 
@@ -49,7 +51,9 @@ The [walkthrough](scripts/try-handoff.ps1) invokes the real CLI using two local 
 4. **Follow the task.** Search by title, agent, task ID or conversation ID. The board shows who is working, what came back and which step needs attention. Open the original with metadata when troubleshooting. A manual decision to mark a task complete is recorded separately.
 
 <details>
-<summary>Agents, connection map and settings</summary>
+<summary>Task board, agents, connection map and settings</summary>
+
+![Release notes review, a second task in progress and a third awaiting delivery. Local test agents.](docs/images/ui-tasks.png)
 
 ![Agent registration and bridge actions](docs/images/ui-agents.png)
 

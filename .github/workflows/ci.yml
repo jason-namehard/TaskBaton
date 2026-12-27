@@ -102,8 +102,17 @@ jobs:
           else
             release_flags=(--latest)
           fi
-          (cd release-assets && sha256sum *.zip > SHA256SUMS)
-          gh release create "$RELEASE_TAG" release-assets/*.zip release-assets/SHA256SUMS \
+          shopt -s nullglob
+          for video in "docs/releases/$RELEASE_TAG/"*.mp4; do
+            cp "$video" release-assets/
+          done
+          cd release-assets
+          for suffix in cli-mcp windows-x64 portable-win-x64; do
+            test -s "TaskBaton-$RELEASE_TAG-$suffix.zip"
+          done
+          assets=(*.zip *.mp4)
+          sha256sum "${assets[@]}" > SHA256SUMS
+          gh release create "$RELEASE_TAG" "${assets[@]}" SHA256SUMS \
             --verify-tag "${release_flags[@]}" \
             --title "TaskBaton $RELEASE_TAG" \
-            --notes-file "docs/releases/$RELEASE_TAG.md"
+            --notes-file "../docs/releases/$RELEASE_TAG.md"
