@@ -12,7 +12,7 @@ Windows 安装器使用 [Inno Setup](https://github.com/jrsoftware/issrc) 构建
 | --- | --- | --- | --- |
 | Microsoft.Data.Sqlite / Microsoft.Data.Sqlite.Core | 10.0.13 | MIT；.NET Foundation and Contributors | SQLite 驱动 |
 | System.CommandLine | 2.0.13 | MIT；.NET Foundation and Contributors | 命令行解析及帮助 |
-| [YamlDotNet](https://github.com/aaubry/YamlDotNet) | 18.1.0 | MIT；Copyright (c) Antoine Aubry and contributors | 读取 HANDOFF.md 的 YAML frontmatter（TaskBaton.Protocol） |
+| [YamlDotNet](https://github.com/aaubry/YamlDotNet) | 18.1.2 | MIT；Copyright (c) Antoine Aubry and contributors | 读取 HANDOFF.md 的 YAML frontmatter（TaskBaton.Protocol） |
 | [JsonSchema.Net](https://github.com/gregsdennis/json-everything) | 8.0.5 | MIT；Copyright (c) Greg Dennis | JSON Schema 2020-12 校验（TaskBaton.Protocol） |
 | JsonPointer.Net / Json.More.Net | 6.0.1 / 2.2.0 | MIT；Copyright (c) Greg Dennis | JsonSchema.Net 的传递依赖 |
 | Humanizer.Core | 3.0.1 | MIT；Copyright (c) Humanizr contributors | JsonSchema.Net 的传递依赖 |
