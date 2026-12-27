@@ -1,0 +1,33 @@
+name: TaskBaton handoff check
+description: Validate a handoff/1 work order and optionally match its receipt, without running an agent.
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  handoff:
+    description: Path to the Markdown work order in the checkout
+    required: true
+  receipt:
+    description: Path to a receipt JSON file in the checkout. Omit to lint the work order alone.
+    required: false
+outputs:
+  exit-code:
+    description: 'Verifier exit code (0 valid, 2 format or input error, 3 invalid, 5 conflict)'
+    value: ${{ steps.verify.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+    - name: Verify handoff files
+      id: verify
+      shell: pwsh
+      env:
+        TASKBATON_HANDOFF: ${{ inputs.handoff }}
+        TASKBATON_RECEIPT: ${{ inputs.receipt }}
+      run: |
+        & "$env:GITHUB_ACTION_PATH/scripts/check-handoff.ps1" -Handoff $env:TASKBATON_HANDOFF -Receipt $env:TASKBATON_RECEIPT
+        $code = $LASTEXITCODE
+        "exit-code=$code" >> $env:GITHUB_OUTPUT
+        exit $code
