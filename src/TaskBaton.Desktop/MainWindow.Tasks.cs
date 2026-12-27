@@ -48,10 +48,11 @@ public partial class MainWindow
         AddTaskBatchControls(batch, table, rows);
         list.Children.Add(table);
 
-        var sessionText = new Dictionary<string, string>(StringComparer.Ordinal);
+        var sessions = new Lazy<ILookup<string, string>>(service.SessionIdsByTask);
         var view = CollectionViewSource.GetDefaultView(table.ItemsSource);
         view.Filter = item => item is TaskRow row && (taskFilter == "all" || row.Group == taskFilter) &&
-            (taskQuery.Length == 0 || (row.Route + " " + row.Title + " " + row.TaskId + " " + Sessions(row.TaskId, sessionText)).Contains(taskQuery, StringComparison.OrdinalIgnoreCase));
+            (taskQuery.Length == 0 || (row.Route + " " + row.Title + " " + row.TaskId).Contains(taskQuery, StringComparison.OrdinalIgnoreCase) ||
+                sessions.Value[row.TaskId].Any(id => id.Contains(taskQuery, StringComparison.OrdinalIgnoreCase)));
         foreach (var (key, label) in new[] { ("all", "All"), ("attention", "Needs attention"), ("active", "In progress"), ("done", "Completed") })
         {
             var count = key == "all" ? rows.Length : rows.Count(r => r.Group == key);
@@ -93,15 +94,6 @@ public partial class MainWindow
         }
         UpdateSidebar(rows);
         return layout;
-    }
-
-    /// <summary>Conversation IDs bound to a task, read once per page so searching does not query the ledger on every keystroke.</summary>
-    private string Sessions(string id, Dictionary<string, string> cache)
-    {
-        if (cache.TryGetValue(id, out var text)) return text;
-        var task = service.Status(id).Task;
-        return cache[id] = string.Join(" ", RelayService.Participants(task).Select(agent =>
-            service.TaskSession(id, agent, RelayService.SessionPurpose(task, agent))?.SessionId));
     }
 
     private (Grid Host, TextBox Box) SearchBox(string name, string placeholder)
@@ -212,18 +204,36 @@ public partial class MainWindow
         Add(actions, "Copy diagnostics", () => { Clipboard.SetText(RelayJson.Write(new { view, events = service.Audit(task.TaskId), delivery = service.DeliveryEvidence(task.TaskId) })); return Task.CompletedTask; }, false);
 
         var files = DetailSection(card);
-        var request = Output("TaskRequest", 130); request.Text = File.Exists(task.RequestPath) ? DemoSampleText.Translate(demo && demoSampleIds.Contains(task.TaskId), File.ReadAllText(task.RequestPath), preferences.Language) : T("File expired or missing.");
-        files.Children.Add(new Expander { Header = T("Request"), Content = request, IsExpanded = true });
+        var sample = demo && demoSampleIds.Contains(task.TaskId);
+        files.Children.Add(ArtifactPreview("Request", task.RequestPath, sample));
         if (task.State is TaskState.Succeeded or TaskState.Failed)
-        {
-            var reply = Output("TaskResult", 130); reply.Text = File.Exists(task.ResultPath) ? DemoSampleText.Translate(demo && demoSampleIds.Contains(task.TaskId), File.ReadAllText(task.ResultPath), preferences.Language) : T("File expired or missing.");
-            files.Children.Add(new Expander { Header = T("Reply"), Content = reply, IsExpanded = true });
-        }
+            files.Children.Add(ArtifactPreview("Reply", task.ResultPath, sample));
         files.Children.Add(new Expander { Header = T("Processing history"), Content = Timeline(service.Audit(task.TaskId).Select(e => (e.RecordedAt, DesktopLocalizedContent.NotificationEvent(e.Event, preferences.Language), "")).ToArray()) });
         var footer = DetailFooter(card, task);
         if (task.State is not (TaskState.Succeeded or TaskState.Failed or TaskState.Cancelled or TaskState.TimedOut))
             Styled(Add(footer, "Cancel", () => ConfirmTaskCancellation(task.TaskId)), "GhostButtonStyle");
         AddTaskOperatorActions(footer, task);
+    }
+
+    private Expander ArtifactPreview(string label, string path, bool sample)
+    {
+        var name = label == "Request" ? "TaskRequest" : "TaskResult";
+        var raw = File.Exists(path) ? File.ReadAllText(path) : T("File expired or missing.");
+        var start = RelayMarkdown.BodyStart(raw);
+        var body = DemoSampleText.Translate(sample, raw[start..], preferences.Language);
+        var preview = Output(name, 100);
+        preview.Text = body;
+        preview.FontSize = 13;
+        var panel = new StackPanel { Children = { preview } };
+        if (start > 0)
+        {
+            var toggle = new CheckBox { Name = name + "Source", Content = T("Show original with metadata"), Margin = new(0, 5, 0, 0) };
+            AutomationProperties.SetAutomationId(toggle, toggle.Name);
+            toggle.Checked += (_, _) => { preview.Text = raw; preview.Height = 210; preview.ScrollToHome(); };
+            toggle.Unchecked += (_, _) => { preview.Text = body; preview.Height = 100; preview.ScrollToHome(); };
+            panel.Children.Add(toggle);
+        }
+        return new Expander { Header = T(label), Content = panel, IsExpanded = true };
     }
 
     /// <summary>The direction of the turn in progress, not the original requester→recipient pair.</summary>

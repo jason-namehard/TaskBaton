@@ -83,6 +83,7 @@ public static class UiText
         Add("Default deny", "默认拒绝", "預設拒絕", "既定で拒否", "기본 거부", "Denegado por defecto");
         Add("Unavailable", "不可用", "無法使用", "利用不可", "사용 불가", "No disponible");
         Add("Unknown", "未知", "未知", "不明", "알 수 없음", "Desconocido");
+        Add("Show original with metadata", "显示含元数据的原文", "顯示含中繼資料的原文", "メタデータを含む原文を表示", "메타데이터가 포함된 원문 보기", "Mostrar original con metadatos");
         Add("Allow A → B", "允许 A → B", "允許 A → B", "A → Bを許可", "A → B 허용", "Permitir A → B");
         Add("Deny A → B", "拒绝 A → B", "拒絕 A → B", "A → Bを拒否", "A → B 거부", "Denegar A → B");
         Add("Change directed permission", "修改单向权限", "修改單向權限", "方向別の権限を変更", "방향별 권한 변경", "Cambiar permiso dirigido");

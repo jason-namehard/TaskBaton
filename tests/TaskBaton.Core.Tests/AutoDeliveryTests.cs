@@ -211,6 +211,8 @@ public sealed class AutoDeliveryTests
         CollectionAssert.AreEqual(new[] { "create", "created-agent-a" }, Calls("agent-a"));
         Assert.AreEqual("source-a", service.TaskSession(taskId, "agent-a", "work")!.SessionId);
         Assert.AreEqual("created-agent-a", service.TaskSession(taskId, "agent-a", "review")!.SessionId);
+        CollectionAssert.AreEquivalent(new[] { "source-a", "created-agent-a", "created-agent-b" },
+            service.SessionIdsByTask()[taskId].ToArray(), "Task search must find both work and review conversations.");
     }
 
     [TestMethod]

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace TaskBaton.Core;
@@ -25,13 +26,20 @@ public static class TaskTitleGenerator
         {
             var line = lines[index].Trim();
             if (line.Length == 0 || line is "---") continue;
-            if (Regex.IsMatch(line, @"^[a-z_]+:\s*\S", RegexOptions.IgnoreCase)) continue;
             line = line.TrimStart('#', '>', '-', '*', '+').Trim();
             if (line.Length == 0) continue;
             line = Regex.Replace(line, @"\s+", " ");
-            return line.Length > MaxLength ? line[..(MaxLength - 1)] + "…" : line;
+            return Fit(line, MaxLength);
         }
         return fallback;
+    }
+
+    internal static string Fit(string line, int limit)
+    {
+        if (line.Length <= limit) return line;
+        // Preserve complete characters, including emoji and combining marks at the cut.
+        var cut = StringInfo.ParseCombiningCharacters(line).Last(offset => offset < limit);
+        return line[..cut] + "…";
     }
 
     public static string FromFile(string? path, string fallback = "New task")
@@ -91,7 +99,10 @@ public sealed partial class RelayService
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var candidate = baseTitle;
         for (var index = 2; used.Contains(candidate); index++)
-            candidate = $"{baseTitle} ({index})";
+        {
+            var suffix = $" ({index})";
+            candidate = TaskTitleGenerator.Fit(baseTitle, TaskTitleGenerator.MaxLength - suffix.Length) + suffix;
+        }
         task.Title = candidate;
         return candidate;
     }

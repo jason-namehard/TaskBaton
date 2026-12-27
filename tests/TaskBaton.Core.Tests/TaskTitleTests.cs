@@ -43,6 +43,19 @@ public sealed class TaskTitleTests
     }
 
     [TestMethod]
+    public void ConventionalCommitSubjectsAndUnicodeStayReadableWithinTheGeneratedLimit()
+    {
+        Assert.AreEqual("fix: preserve meeting notes", TaskTitleGenerator.FromText("---\ntitle: hidden\n---\nfix: preserve meeting notes\nMore text"));
+        var prefix = new string('a', 58);
+        Assert.AreEqual(prefix + "…", TaskTitleGenerator.FromText(prefix + "🧪 trailing text"));
+        var first = service.CreateFileHandoff(new("a", "b", Work("one.md", prefix + "abcdef"))).Task;
+        var second = service.CreateFileHandoff(new("a", "b", Work("two.md", prefix + "abcdef"))).Task;
+        Assert.AreEqual(TaskTitleGenerator.MaxLength, first.Title!.Length);
+        Assert.AreEqual(TaskTitleGenerator.MaxLength, second.Title!.Length);
+        StringAssert.EndsWith(second.Title, "… (2)");
+    }
+
+    [TestMethod]
     public void GeneratedTitlesAreSuffixedWithinTheSameRouteButReusableOnAnotherRoute()
     {
         var first = service.CreateFileHandoff(new("a", "b", Work("one.md", "实现登录页\n\n第一份"))).Task;

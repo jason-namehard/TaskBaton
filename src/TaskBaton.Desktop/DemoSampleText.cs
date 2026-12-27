@@ -47,25 +47,14 @@ internal static class DemoSampleText
     public static string Translate(bool isSample, string text, string language)
     {
         if (!isSample) return text;
-        var body = text;
-        var prefix = "";
-        // Relay's generated request contains a metadata header; keep it intact and translate only an exact sample body.
-        if (text.StartsWith("---\nrelay_version: 1\n", StringComparison.Ordinal))
-        {
-            var end = text.IndexOf("\n---\n\n", StringComparison.Ordinal);
-            if (end >= 0) { prefix = text[..(end + 6)]; body = text[(end + 6)..]; }
-        }
-        else if (text.StartsWith("---\r\nrelay_version: 1\r\n", StringComparison.Ordinal))
-        {
-            var end = text.IndexOf("\r\n---\r\n\r\n", StringComparison.Ordinal);
-            if (end >= 0) { prefix = text[..(end + 9)]; body = text[(end + 9)..]; }
-        }
+        var start = RelayMarkdown.BodyStart(text);
+        var body = text[start..];
         if (!Samples.TryGetValue(body, out var translations)) return text;
         var index = language switch
         {
             "en" => 0, "zh-CN" => 1, "zh-TW" => 2, "ja" => 3, "ko" => 4, "es" => 5,
             _ => throw new ArgumentOutOfRangeException(nameof(language), language, "Unsupported UI language.")
         };
-        return prefix + translations[index];
+        return text[..start] + translations[index];
     }
 }

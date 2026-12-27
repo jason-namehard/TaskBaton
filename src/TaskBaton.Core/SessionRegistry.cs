@@ -33,6 +33,14 @@ public sealed partial class RelayService
             row => RelayJson.Read<TaskSessionBinding>(row.GetString(0)), ("$task", taskId));
     });
 
+    /// <summary>All saved conversation IDs, including independent reviews. Search never selects a binding for delivery.</summary>
+    public ILookup<string, string> SessionIdsByTask() => store.Read(s =>
+        s.Query("""
+            SELECT DISTINCT task_id, json_extract(json,'$.session_id') AS session_id
+            FROM task_session_bindings WHERE session_id IS NOT NULL
+            """, row => (Task: row.GetString(0), Session: row.GetString(1)))
+            .ToLookup(entry => entry.Task, entry => entry.Session, StringComparer.Ordinal));
+
     public TaskSessionBinding? TaskSession(string taskId, string agentId) => store.Read(s =>
     {
         var task = s.Task(taskId);
