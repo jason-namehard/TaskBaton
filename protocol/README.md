@@ -4,10 +4,19 @@ The normative document is [`HANDOFF.md`](HANDOFF.md), with schemas in
 [`schemas/`](schemas) and executable fixtures in
 [`conformance/`](conformance).
 
+## Try the public example
+
+Run this from the repository root with the .NET 10 SDK. The command is read-only and does not initialize a station.
+
+```sh
+dotnet run --project src/TaskBaton.Cli -- handoff verify --file protocol/examples/minimal/HANDOFF.md --receipt protocol/examples/minimal/receipt.json
+```
+
+Use the [GitHub Action](../docs/GITHUB_ACTION.md) to apply the same check to a pull request.
+
 ## CLI integration
 
-The CLI should call the verifier and map its exit code directly; it should not
-duplicate semantic checks:
+The CLI calls the verifier and returns its exit code. Other callers can do the same.
 
 ```csharp
 var result = new HandoffVerifier().Verify(handoffPath, receiptPath, taskContext);

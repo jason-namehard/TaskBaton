@@ -5,7 +5,7 @@ body:
     id: setup
     attributes:
       label: Your setup / 试用环境
-      placeholder: "Windows 11 · TaskBaton 0.4.0 · demo or your Agent pair"
+      placeholder: "Windows 11 · TaskBaton 0.6.1-preview.1 · demo or your Agent pair"
   - type: textarea
     id: feedback
     attributes:
