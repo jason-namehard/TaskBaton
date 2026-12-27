@@ -24,6 +24,8 @@ internal static partial class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if(args is ["--tray-watch",var directory,var minutes])
+            return RunTrayWatch(directory,TimeSpan.FromMinutes(int.Parse(minutes,System.Globalization.CultureInfo.InvariantCulture)));
         if(args.Length!=2)throw new ArgumentException("Arguments: <new fixture directory> <taskbaton.dll>");
         var root=Path.GetFullPath(args[0]);if(Directory.Exists(root))throw new IOException("Fixture directory must be new.");
         Directory.CreateDirectory(root);var service=new RelayService(Path.Combine(root,"data"));service.Initialize();
@@ -551,12 +553,14 @@ internal static partial class Program
     {
         var station=new RelayService(Path.Combine(root,"session-dialogs"));station.Initialize();
         station.RegisterManual("source","fixture","Source");station.RegisterManual("target","fixture","Target");
-        var records=new SessionRecord[]{new("older","Older conversation",root,null,null,"unknown",DateTimeOffset.UtcNow.AddDays(-1)),
-            new("newer","Newer conversation",root,null,null,"unknown",DateTimeOffset.UtcNow)};
+        var records=new SessionRecord[]{new("older","Older conversation",root,null,null,"persistent-but-not-indexed",DateTimeOffset.UtcNow.AddDays(-1)),
+            new("newer","Newer conversation",root,null,null,"native-visible",DateTimeOffset.UtcNow)};
         var cached=new SessionDiscoveryResult("target","fixture",true,records,DateTimeOffset.UtcNow,true);
         new RelayStore(station.Home).Write(s=>s.Execute("INSERT INTO session_discovery_cache VALUES($id,$json)",("$id","target"),("$json",RelayJson.Write(cached))));
         var picker=new SessionPickerDialog(owner,station,"target","en",root);
         var cachedTable=Find<DataGrid>(picker,"SessionsTable");
+        var labels=cachedTable.Items.Cast<object>().Select(item=>(string)item.GetType().GetProperty("Visibility")!.GetValue(item)!).ToArray();
+        Check(labels.SequenceEqual(new[]{"Indexed","Not indexed"}),"A cached index hit is not labelled as confirmed desktop visibility");
         Check(cachedTable.Items.Count==2&&cachedTable.SelectedItem is null,"Session Picker shows cached choices immediately without selecting a recent session");
         await Show(picker,dialog=>
         {
@@ -1421,13 +1425,24 @@ internal static partial class Program
 
     private static async Task CheckDemoSampleTranslations(MainWindow owner,string root)
     {
+        var portableDemo=TaskBaton.Desktop.Program.NewDemoHome(root);
+        Check(Path.GetDirectoryName(portableDemo)==Path.Combine(root,"demos")&&portableDemo!=TaskBaton.Desktop.Program.NewDemoHome(root),
+            "Portable demos use fresh directories away from both the portable ledger and installed data");
         var service=await DemoWorkspace.CreateAsync(Path.Combine(root,"localized-demo"));
         var original=service.Tasks().Single(view=>File.ReadAllText(view.Task.RequestPath).Contains("复制此请求提示词",StringComparison.Ordinal)).Task;
         var raw=File.ReadAllText(original.RequestPath);
         Appearance.Save(service.Home,new DesktopPreferences("en"));
         var window=new MainWindow(service,true){Owner=owner};window.Show();
         await Wait(()=>((TextBlock)window.FindName("StatusText")).Text!="Working…");
-        var sampleBody=raw[(raw.IndexOf("---\n\n",4,StringComparison.Ordinal)+5)..];
+        var sampleBody=raw[RelayMarkdown.BodyStart(raw)..];
+        Check(sampleBody.StartsWith("# Demo:",StringComparison.Ordinal),"The demo request opens on the body");
+        foreach(var newline in new[]{"\n","\r\n"})
+        {
+            var header=string.Join(newline,"---","relay_version: 1","task_id: sample","---","","");
+            Check(RelayMarkdown.BodyStart(header+sampleBody)==header.Length,"Read generated metadata boundary with "+newline.Length+"-character line endings");
+        }
+        Check(RelayMarkdown.BodyStart("---\ntitle: user\n---\n\nText")==0&&RelayMarkdown.BodyStart("---\nrelay_version: 1\nText")==0,
+            "User front matter and incomplete headers stay visible");
         var custom=(await service.DispatchAsync(new("agent-a","agent-b",sampleBody,"manual","manual","same-user-text"))).Task;
         var customRaw=File.ReadAllText(custom.RequestPath);
         ((Button)window.FindName("RefreshButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -1439,7 +1454,12 @@ internal static partial class Program
             var row=Find<DataGrid>(window,"TasksTable").Items.Cast<object>().Single(item=>(string)item.GetType().GetProperty("TaskId")!.GetValue(item)! == original.TaskId);
             Check(((string)row.GetType().GetProperty("Title")!.GetValue(row)!).Contains(expected,StringComparison.Ordinal),"Demo sample title follows UI language: "+lang);
             SelectTask(window,custom.TaskId);window.UpdateLayout();
-            Check(Find<TextBox>(window,"TaskRequest").Text==customRaw,"User-created task is not translated: "+lang);
+            Check(Find<TextBox>(window,"TaskRequest").Text==sampleBody,"User-created task is not translated: "+lang);
+            var toggle=Find<CheckBox>(window,"TaskRequestSource");
+            toggle.IsChecked=true;
+            Check(Find<TextBox>(window,"TaskRequest").Text==customRaw,"The original includes the unmodified metadata: "+lang);
+            toggle.IsChecked=false;
+            Check(Find<TextBox>(window,"TaskRequest").Text==sampleBody,"The body can be restored: "+lang);
         }
         Check(File.ReadAllText(original.RequestPath)==raw,"Demo translations do not alter saved request files");
         await SetLanguage(window,"en");
@@ -1447,7 +1467,7 @@ internal static partial class Program
         ((Button)window.FindName("RefreshButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Wait(()=>((FrameworkElement)window.FindName("PageContent")).IsEnabled);
         SelectTask(window,original.TaskId);window.UpdateLayout();
-        Check(Find<TextBox>(window,"TaskRequest").Text==raw,"Demo task is not translated after switching to normal mode");
+        Check(Find<TextBox>(window,"TaskRequest").Text==sampleBody,"Demo task is not translated after switching to normal mode");
         window.RequestExit();
     }
 
