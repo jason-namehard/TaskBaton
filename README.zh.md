@@ -12,7 +12,7 @@
 
 [![文件写入后审查仍在进行，重复发送同一回执只记一次完成](docs/media/preview-zh.gif)](https://github.com/jason-namehard/TaskBaton/releases/download/v0.6.1-preview.1/TaskBaton-zh.mp4)
 
-[下载 33 秒中文演示](https://github.com/jason-namehard/TaskBaton/releases/download/v0.6.1-preview.1/TaskBaton-zh.mp4) · [查看静态截图](docs/images/ui-tasks-zh.png) · [复现实测](scripts/try-handoff.ps1)
+[在 B 站看 33 秒演示](https://www.bilibili.com/video/BV1Cj1fzvEnQ/) · [下载中文视频](https://github.com/jason-namehard/TaskBaton/releases/download/v0.6.1-preview.1/TaskBaton-zh.mp4) · [查看静态截图](docs/images/ui-tasks-zh.png) · [复现实测](scripts/try-handoff.ps1)
 
 ## 无需模型账号，先试一次
 
@@ -90,7 +90,7 @@ dotnet run --project src/TaskBaton.Cli -- handoff verify --file protocol/example
     receipt: review/receipt.json
 ```
 
-校验通过仅说明文件符合协议并相互匹配。一份如实报告失败的回执也可以通过。[复现过期尝试的 ID 冲突](docs/GITHUB_ACTION.md) · [本机账本与 CLI 契约](docs/PROTOCOL.md)
+校验通过仅说明文件符合协议并相互匹配。一份如实报告失败的回执也可以通过。[对比同一任务的五份回执（掘金）](https://juejin.cn/post/7723987073485766656) · [在本地复现](docs/GITHUB_ACTION.md#compare-five-receipts-for-one-task) · [本机账本与 CLI 契约](docs/PROTOCOL.md)
 
 **stdio MCP** 每个已登记 Agent 对应一个服务实例。CLI + MCP 包使用 `dotnet mcp/taskbaton-mcp.dll --home <中转站目录> --agent <id>`。Windows 自包含便携版也提供 `mcp\taskbaton-mcp.exe`。调用者身份在启动时固定，工具支持派发、接收、开始、完成、失败、查询状态和读取提示词。原 Agent Relay 的 `relay_task_*` 与 `relay_prompt_show` 名称保持兼容。
 

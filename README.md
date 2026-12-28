@@ -12,7 +12,7 @@ Suppose a writer hands release notes to a reviewer. A result file appears while 
 
 [![A local review stays running after a file is written. Replaying its completion receipt counts once.](docs/media/preview-en.gif)](https://github.com/jason-namehard/TaskBaton/releases/download/v0.6.1-preview.1/TaskBaton-en.mp4)
 
-[Download the 33-second walkthrough](https://github.com/jason-namehard/TaskBaton/releases/download/v0.6.1-preview.1/TaskBaton-en.mp4) · [Static screenshot](docs/images/ui-tasks.png) · [Run the same example](scripts/try-handoff.ps1)
+[Watch 33 seconds with captions](https://youtu.be/YdLOGrwssQg) · [Download the MP4](https://github.com/jason-namehard/TaskBaton/releases/download/v0.6.1-preview.1/TaskBaton-en.mp4) · [Static screenshot](docs/images/ui-tasks.png) · [Run the example](scripts/try-handoff.ps1)
 
 ## Try it without a model account
 
@@ -90,7 +90,7 @@ Or add this step after checkout in GitHub Actions, pointing it at files in your 
     receipt: review/receipt.json
 ```
 
-A passing check means the documents match the contract. A valid failure report can pass too. [Reproduce a stale receipt](docs/GITHUB_ACTION.md) · [Local ledger and CLI contract](docs/PROTOCOL.md)
+A passing check means the documents match the contract. A valid failure report can pass too. [Compare five receipts for one task](docs/GITHUB_ACTION.md#compare-five-receipts-for-one-task) · [Local ledger and CLI contract](docs/PROTOCOL.md)
 
 For **stdio MCP**, start one server per registered agent. From the CLI + MCP ZIP use `dotnet mcp/taskbaton-mcp.dll --home <station> --agent <id>`. The portable Windows build also has `mcp\taskbaton-mcp.exe`. The server fixes the caller at startup and exposes dispatch, acknowledge, start, complete, fail, status and prompt tools. The `relay_task_*` and `relay_prompt_show` names remain compatible with Agent Relay.
 
